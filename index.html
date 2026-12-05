@@ -1,962 +1,676 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-        
-        <link rel="icon" type="image/svg+xml" href="icon.svg">
-       <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>คำนวณการรดน้ำทุเรียน - Durian Smart Water</title>
-    
-    <!-- PWA & Mobile App Meta Tags -->
-    <meta name="theme-color" content="#065f46">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="รดน้ำทุเรียน">
-    <meta name="description" content="แอปคำนวณปริมาณน้ำและเวลาเปิดสปริงเกลอร์สำหรับสวนทุเรียน อิงสภาพอากาศ ทรงพุ่ม และระยะผลผลิต">
-    
-    <!-- Dynamic Manifest Placeholder -->
-    <link id="pwa-manifest" rel="manifest" href="">
-    <!-- Dynamic Apple Touch Icon Placeholder -->
-    <link id="apple-icon" rel="apple-touch-icon" href="">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>คำนวณการรดน้ำทุเรียน - Durian Smart Water</title>
 
-    <!-- Google Fonts: Prompt & Inter for crisp Thai readability outdoors -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        durian: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
-                        }
-                    }
-                }
+  <!-- PWA & Mobile Home Screen Icons -->
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="รดน้ำทุเรียน" />
+  <meta name="description" content="คำนวณปริมาณน้ำและเวลาเปิดสปริงเกลอร์สวนทุเรียน อิงสภาพอากาศ ทรงพุ่ม และระยะผลผลิต" />
+
+  <link rel="manifest" href="manifest.json?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3" />
+
+  <!-- Fonts & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Inter', 'sans-serif'] },
+          colors: {
+            durian: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
             }
+          }
         }
-    </script>
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <!-- Phosphor Icons for crisp agricultural & UI icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-    <style>
-        /* Custom styles for better outdoor contrast and touch ergonomics */
-        body {
-            background-color: #f0fdf4;
-            -webkit-tap-highlight-color: transparent;
-        }
-        input[type="range"] {
-            accent-color: #059669;
-            height: 8px;
-            border-radius: 8px;
-        }
-        /* Hide scrollbars on horizontal zone selector */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .stage-card.active {
-            border-color: #059669;
-            background-color: #ecfdf5;
-            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
-        }
-        .soil-btn.active {
-            background-color: #065f46;
-            color: white;
-            border-color: #065f46;
-        }
-    </style>
+  <style>
+    body {
+      background-color: #f0fdf4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="range"] {
+      accent-color: #059669;
+      height: 8px;
+      border-radius: 8px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .stage-card.active {
+      border-color: #059669;
+      background-color: #ecfdf5;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+    }
+    .soil-btn.active {
+      background-color: #065f46;
+      color: #ffffff;
+      border-color: #065f46;
+    }
+  </style>
 </head>
 <body class="text-slate-800 antialiased pb-24">
 
-    <!-- Toast Notification Box (Replaces alert) -->
-    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none w-11/12 max-w-md">
-        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
-            <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-xl shrink-0"></i>
-            <span id="toast-msg">บันทึกข้อมูลเรียบร้อย</span>
-        </div>
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none w-11/12 max-w-md">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-xl shrink-0"></i>
+      <span id="toast-msg">บันทึกข้อมูลเรียบร้อย</span>
     </div>
+  </div>
 
-    <!-- Header Section -->
-    <header class="bg-gradient-to-br from-durian-900 via-durian-800 to-durian-700 text-white pt-6 pb-8 px-4 rounded-b-3xl shadow-lg">
-        <div class="max-w-2xl mx-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
-                        <i class="ph-fill ph-drop text-emerald-300 text-2xl"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold tracking-tight leading-tight">ระบบคำนวณน้ำทุเรียน</h1>
-                        <p class="text-emerald-200 text-xs">Durian Smart Irrigation (ETc Model)</p>
-                    </div>
-                </div>
-                <button onclick="openInfoModal()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-emerald-100" aria-label="วิธีใช้งานและติดตั้ง">
-                    <i class="ph ph-info text-xl"></i>
-                </button>
-            </div>
-
-            <!-- Zone Manager Bar -->
-            <div class="mt-4">
-                <div class="flex items-center justify-between text-xs text-emerald-200 mb-2 px-1">
-                    <span>เลือกแปลง / โซนสวนของคุณ</span>
-                    <button onclick="openZoneModal()" class="flex items-center gap-1 text-white font-medium bg-emerald-600/80 hover:bg-emerald-600 px-2.5 py-1 rounded-lg transition">
-                        <i class="ph-bold ph-plus"></i> จัดการโซน
-                    </button>
-                </div>
-                <div id="zone-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                    <!-- Zone pills rendered by JS -->
-                </div>
-            </div>
+  <!-- Header -->
+  <header class="bg-gradient-to-br from-durian-900 via-durian-800 to-durian-700 text-white pt-6 pb-8 px-4 rounded-b-3xl shadow-lg">
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <img
+            src="apple-touch-icon.png?v=3"
+            onerror="this.onerror=null;this.src='icon.svg?v=3';"
+            alt="Durian Smart Water"
+            class="w-11 h-11 rounded-2xl border border-white/20 shadow-sm shrink-0 object-cover"
+          />
+          <div>
+            <h1 class="text-xl font-bold tracking-tight leading-tight">ระบบคำนวณน้ำทุเรียน</h1>
+            <p class="text-emerald-200 text-xs">Durian Smart Irrigation (ETc Model)</p>
+          </div>
         </div>
-    </header>
+        <button type="button" onclick="openInfoModal()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-emerald-100" aria-label="คู่มือการใช้งาน">
+          <i class="ph ph-info text-xl"></i>
+        </button>
+      </div>
 
-    <!-- Main Content Container -->
-    <main class="max-w-2xl mx-auto px-4 -mt-4 space-y-5">
-
-        <!-- HERO RESULT DASHBOARD -->
-        <section class="bg-white rounded-3xl shadow-md border border-emerald-100 overflow-hidden">
-            <div class="bg-emerald-50/70 px-5 py-3 border-b border-emerald-100 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="current-zone-label" class="font-semibold text-durian-900 text-sm">โซน A (ต้นใหญ่ 8 ปี)</span>
-                </div>
-                <span id="etc-badge" class="text-xs font-medium bg-white text-durian-800 px-2.5 py-1 rounded-full border border-emerald-200">
-                    ETc: 4.2 มม./วัน
-                </span>
-            </div>
-
-            <div class="p-5">
-                <!-- Primary Metric: Sprinkler Minutes -->
-                <div class="text-center py-3 bg-gradient-to-b from-durian-50 to-white rounded-2xl border border-emerald-100 mb-4">
-                    <p class="text-sm font-medium text-slate-600 mb-1">เวลาที่ต้องเปิดวาล์วสปริงเกลอร์</p>
-                    <div class="flex items-baseline justify-center gap-2">
-                        <span id="res-minutes" class="text-5xl sm:text-6xl font-bold text-durian-800 tracking-tight">45</span>
-                        <span class="text-xl font-semibold text-durian-700">นาที</span>
-                    </div>
-                    <p id="res-schedule" class="text-xs font-medium text-emerald-700 mt-1.5 bg-emerald-100/80 inline-block px-3 py-1 rounded-full">
-                        แนะนำ: รดทุก 1-2 วัน (ดินร่วน)
-                    </p>
-                </div>
-
-                <!-- Secondary Metrics Grid -->
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                        <p class="text-[11px] text-slate-500 mb-0.5">น้ำสุทธิ / ต้น</p>
-                        <p class="text-lg font-bold text-slate-800"><span id="res-liters">90</span> <span class="text-xs font-normal text-slate-500">ลิตร</span></p>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                        <p class="text-[11px] text-slate-500 mb-0.5">พื้นที่ทรงพุ่ม</p>
-                        <p class="text-lg font-bold text-slate-800"><span id="res-area">28.3</span> <span class="text-xs font-normal text-slate-500">ตร.ม.</span></p>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                        <p class="text-[11px] text-slate-500 mb-0.5">น้ำรวมทั้งโซน</p>
-                        <p class="text-lg font-bold text-slate-800"><span id="res-total-zone">4,500</span> <span class="text-xs font-normal text-slate-500">ลิตร</span></p>
-                    </div>
-                </div>
-
-                <!-- Agronomic Advice Box -->
-                <div id="advice-box" class="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 flex gap-3 items-start">
-                    <i class="ph-fill ph-lightbulb text-amber-500 text-xl shrink-0 mt-0.5"></i>
-                    <div class="text-xs text-amber-900 leading-relaxed">
-                        <strong class="font-semibold block mb-0.5" id="advice-title">คำแนะนำระยะขยายขนาดผล:</strong>
-                        <span id="advice-text">ช่วงนี้ทุเรียนต้องการน้ำสูงสุดและสม่ำเสมอ หากขาดน้ำผลจะแกร็นหรือทรงบิดเบี้ยว แต่ระวังอย่าให้น้ำขังโคนต้น</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 1. WEATHER & RAINFALL CARD -->
-        <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                        <i class="ph-fill ph-sun-horizon text-lg"></i>
-                    </div>
-                    <h2 class="font-bold text-slate-800 text-base">1. สภาพอากาศหน้าสวน</h2>
-                </div>
-                <button id="gps-btn" onclick="fetchLocalWeather()" class="flex items-center gap-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 active:scale-95 text-white px-3.5 py-2 rounded-xl shadow-sm transition">
-                    <i class="ph-bold ph-navigation-arrow"></i>
-                    <span id="gps-btn-text">ดึงค่าอากาศ (GPS)</span>
-                </button>
-            </div>
-
-            <div id="weather-location-info" class="hidden text-xs text-sky-700 bg-sky-50 px-3 py-2 rounded-xl mb-3 flex items-center justify-between">
-                <span id="weather-coords">พิกัด: -</span>
-                <span id="weather-updated">อัปเดตล่าสุด: -</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <!-- Temperature -->
-                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
-                    <div class="flex justify-between items-center mb-1">
-                        <label for="input-temp" class="text-xs font-medium text-slate-600">อุณหภูมิสูงสุด (°C)</label>
-                        <span id="val-temp" class="text-sm font-bold text-orange-600">34 °C</span>
-                    </div>
-                    <input type="range" id="input-temp" min="20" max="44" step="0.5" value="34" class="w-full my-2" oninput="handleInputChange()">
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>20°C (เย็น)</span>
-                        <span>32°C</span>
-                        <span>44°C (ร้อนจัด)</span>
-                    </div>
-                </div>
-
-                <!-- Relative Humidity -->
-                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
-                    <div class="flex justify-between items-center mb-1">
-                        <label for="input-rh" class="text-xs font-medium text-slate-600">ความชื้นสัมพัทธ์ (%)</label>
-                        <span id="val-rh" class="text-sm font-bold text-sky-600">65 %</span>
-                    </div>
-                    <input type="range" id="input-rh" min="25" max="98" step="1" value="65" class="w-full my-2" oninput="handleInputChange()">
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>25% (แห้ง)</span>
-                        <span>60%</span>
-                        <span>98% (ชื้นมาก)</span>
-                    </div>
-                </div>
-
-                <!-- Effective Rainfall -->
-                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
-                    <div class="flex justify-between items-center mb-1">
-                        <label for="input-rain" class="text-xs font-medium text-slate-600">ปริมาณน้ำฝน (มม.)</label>
-                        <span id="val-rain" class="text-sm font-bold text-indigo-600">0 มม.</span>
-                    </div>
-                    <input type="number" id="input-rain" min="0" max="200" step="1" value="0" placeholder="0" class="w-full mt-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()">
-                    <p class="text-[10px] text-slate-400 mt-1">หักลบน้ำฝนที่ตกใน 24 ชม.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. GROWTH STAGE (Kc) CARD -->
-        <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
-            <div class="flex items-center gap-2 mb-3">
-                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <i class="ph-fill ph-plant text-lg"></i>
-                </div>
-                <div>
-                    <h2 class="font-bold text-slate-800 text-base">2. ระยะการเจริญเติบโตของทุเรียน</h2>
-                    <p class="text-xs text-slate-500">เลือกช่วงระยะปัจจุบันเพื่อปรับค่าสัมประสิทธิ์การใช้น้ำ (Kc)</p>
-                </div>
-            </div>
-
-            <div id="stage-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <!-- Stage cards populated by JS -->
-            </div>
-        </section>
-
-        <!-- 3. TREE CANOPY & SOIL CARD -->
-        <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
-            <div class="flex items-center gap-2 mb-4">
-                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                    <i class="ph-fill ph-tree text-lg"></i>
-                </div>
-                <h2 class="font-bold text-slate-800 text-base">3. ขนาดทรงพุ่มและสภาพดิน</h2>
-            </div>
-
-            <div class="space-y-4">
-                <!-- Canopy Diameter -->
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
-                    <div class="flex justify-between items-center mb-1">
-                        <label for="input-canopy" class="text-sm font-medium text-slate-700">เส้นผ่านศูนย์กลางทรงพุ่ม (เมตร)</label>
-                        <span id="val-canopy" class="text-base font-bold text-durian-700">6.0 เมตร</span>
-                    </div>
-                    <input type="range" id="input-canopy" min="1.5" max="14" step="0.5" value="6.0" class="w-full my-2" oninput="handleInputChange()">
-                    <div class="flex justify-between text-[11px] text-slate-500">
-                        <span>1.5 ม. (ต้นเล็ก)</span>
-                        <span>6.0 ม. (ต้นกลาง)</span>
-                        <span>14.0 ม. (ต้นใหญ่)</span>
-                    </div>
-                </div>
-
-                <!-- Soil Type -->
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-2">ชนิดดินในแปลง (มีผลต่อความถี่การให้น้ำ)</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="selectSoil('sandy')" id="soil-sandy" class="soil-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition flex flex-col items-center gap-1">
-                            <span>ดินทราย / ลูกรัง</span>
-                            <span class="text-[10px] opacity-80 font-normal">ระบายไว รดทุกวัน</span>
-                        </button>
-                        <button type="button" onclick="selectSoil('loam')" id="soil-loam" class="soil-btn active py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition flex flex-col items-center gap-1">
-                            <span>ดินร่วน</span>
-                            <span class="text-[10px] opacity-80 font-normal">ทุก 1-2 วัน</span>
-                        </button>
-                        <button type="button" onclick="selectSoil('clay')" id="soil-clay" class="soil-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition flex flex-col items-center gap-1">
-                            <span>ดินเหนียว</span>
-                            <span class="text-[10px] opacity-80 font-normal">อุ้มน้ำ ทุก 2-3 วัน</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. SPRINKLER SYSTEM CARD -->
-        <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
-            <div class="flex items-center gap-2 mb-4">
-                <div class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
-                    <i class="ph-fill ph-sprinkler text-lg"></i>
-                </div>
-                <h2 class="font-bold text-slate-800 text-base">4. ระบบสปริงเกลอร์และจำนวนต้น</h2>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3">
-                <div>
-                    <label for="input-flow" class="block text-xs font-medium text-slate-600 mb-1">อัตราจ่าย/หัว (ลิตร/ชม.)</label>
-                    <input type="number" id="input-flow" min="10" max="1000" step="10" value="60" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()">
-                </div>
-                <div>
-                    <label for="input-heads" class="block text-xs font-medium text-slate-600 mb-1">จำนวนหัว / ต้น</label>
-                    <input type="number" id="input-heads" min="1" max="10" step="1" value="2" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()">
-                </div>
-                <div>
-                    <label for="input-trees" class="block text-xs font-medium text-slate-600 mb-1">จำนวนต้นในโซน</label>
-                    <input type="number" id="input-trees" min="1" max="5000" step="1" value="50" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()">
-                </div>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-2.5 flex items-center gap-1">
-                <i class="ph ph-info"></i> คำนวณประสิทธิภาพการจ่ายน้ำเข้าทรงพุ่มที่ 85% (Irrigation Efficiency)
-            </p>
-        </section>
-
-        <!-- Action Buttons -->
-        <div class="flex gap-3 pt-1">
-            <button onclick="saveCurrentZoneState(true)" class="flex-1 bg-durian-700 hover:bg-durian-800 active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
-                <i class="ph-bold ph-floppy-disk text-lg"></i>
-                <span>บันทึกค่าลงโซนนี้</span>
-            </button>
-            <button onclick="copySummaryToClipboard()" class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-300 font-semibold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition" aria-label="คัดลอกผลลัพธ์">
-                <i class="ph-bold ph-share-network text-lg"></i>
-                <span>คัดลอกสรุป</span>
-            </button>
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs text-emerald-200 mb-2 px-1">
+          <span>เลือกแปลง / โซนสวนของคุณ</span>
+          <button type="button" onclick="openZoneModal()" class="flex items-center gap-1 text-white font-medium bg-emerald-600/80 hover:bg-emerald-600 px-2.5 py-1 rounded-lg transition">
+            <i class="ph-bold ph-plus"></i> จัดการโซน
+          </button>
         </div>
-
-    </main>
-
-    <!-- ZONE MANAGER MODAL -->
-    <div id="zone-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-slate-800">จัดการโซน / แปลงทุเรียน</h3>
-                <button onclick="closeZoneModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Add New Zone Form -->
-            <div class="flex gap-2 mb-4">
-                <input type="text" id="new-zone-name" placeholder="ชื่อโซน เช่น โซน C ทุเรียนเล็ก" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
-                <button onclick="addNewZone()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shrink-0">
-                    + เพิ่มโซน
-                </button>
-            </div>
-
-            <!-- Zone List -->
-            <div id="zone-manage-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                <!-- Populated by JS -->
-            </div>
-        </div>
+        <div id="zone-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
     </div>
+  </header>
 
-    <!-- INFO & PWA INSTALL GUIDE MODAL -->
-    <div id="info-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-lg font-bold text-durian-900">คู่มือการใช้งานและติดตั้งแอป</h3>
-                <button onclick="closeInfoModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-            
-            <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
-                <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100">
-                    <h4 class="font-bold text-durian-800 text-sm mb-1">📱 วิธีติดตั้งเป็นแอปบนมือถือ (PWA)</h4>
-                    <ul class="list-disc pl-4 space-y-1">
-                        <li><strong>iPhone (Safari):</strong> กดปุ่ม <em>แชร์ (Share)</em> ด้านล่าง &rarr; เลือก <em>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</em></li>
-                        <li><strong>Android (Chrome):</strong> กดปุ่ม <em>จุด 3 จุด</em> มุมขวาบน &rarr; เลือก <em>"ติดตั้งแอป" (Install App)</em> หรือ <em>"เพิ่มลงในหน้าจอหลัก"</em></li>
-                    </ul>
-                </div>
+  <!-- Main -->
+  <main class="max-w-2xl mx-auto px-4 -mt-4 space-y-5">
 
-                <div>
-                    <h4 class="font-bold text-slate-800 text-sm mb-1">📐 หลักการคำนวณทางวิชาการ</h4>
-                    <p>ใช้สมการคายระเหยน้ำของพืช <strong>ETc = ETo &times; Kc</strong> โดยประเมินค่า ETo จากอุณหภูมิและความชื้นสัมพัทธ์ (Hargreaves / VPD Adjusted) คูณกับพื้นที่ทรงพุ่มจริง และชดเชยประสิทธิภาพหัวสปริงเกลอร์ที่ 85%</p>
-                </div>
-
-                <div>
-                    <h4 class="font-bold text-slate-800 text-sm mb-1">🚀 การใช้งานบน GitHub Pages</h4>
-                    <p>ไฟล์นี้เป็น Single-File HTML สามารถอัปโหลดขึ้น Repository บน GitHub แล้วเปิดใช้งาน GitHub Pages ได้ทันที ข้อมูลโซนทั้งหมดจะถูกเก็บไว้ในหน่วยความจำของเบราว์เซอร์ (LocalStorage) อย่างปลอดภัย</p>
-                </div>
-            </div>
-
-            <button onclick="closeInfoModal()" class="w-full mt-5 bg-durian-800 text-white font-semibold py-3 rounded-xl text-sm">
-                เข้าใจแล้ว เริ่มใช้งาน
-            </button>
+    <!-- Result Card -->
+    <section class="bg-white rounded-3xl shadow-md border border-emerald-100 overflow-hidden">
+      <div class="bg-emerald-50/70 px-5 py-3 border-b border-emerald-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="current-zone-label" class="font-semibold text-durian-900 text-sm">โซน A (ต้นใหญ่ 8 ปี)</span>
         </div>
+        <span id="etc-badge" class="text-xs font-medium bg-white text-durian-800 px-2.5 py-1 rounded-full border border-emerald-200">ETc: 4.2 มม./วัน</span>
+      </div>
+
+      <div class="p-5">
+        <div class="text-center py-3 bg-gradient-to-b from-durian-50 to-white rounded-2xl border border-emerald-100 mb-4">
+          <p class="text-sm font-medium text-slate-600 mb-1">เวลาที่ต้องเปิดวาล์วสปริงเกลอร์</p>
+          <div class="flex items-baseline justify-center gap-2">
+            <span id="res-minutes" class="text-5xl sm:text-6xl font-bold text-durian-800 tracking-tight">45</span>
+            <span class="text-xl font-semibold text-durian-700">นาที</span>
+          </div>
+          <p id="res-schedule" class="text-xs font-medium text-emerald-700 mt-1.5 bg-emerald-100/80 inline-block px-3 py-1 rounded-full">แนะนำ: รดทุก 1-2 วัน (ดินร่วน)</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <p class="text-[11px] text-slate-500 mb-0.5">น้ำสุทธิ / ต้น</p>
+            <p class="text-lg font-bold text-slate-800"><span id="res-liters">90</span> <span class="text-xs font-normal text-slate-500">ลิตร</span></p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <p class="text-[11px] text-slate-500 mb-0.5">พื้นที่ทรงพุ่ม</p>
+            <p class="text-lg font-bold text-slate-800"><span id="res-area">28.3</span> <span class="text-xs font-normal text-slate-500">ตร.ม.</span></p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <p class="text-[11px] text-slate-500 mb-0.5">น้ำรวมทั้งโซน</p>
+            <p class="text-lg font-bold text-slate-800"><span id="res-total-zone">4,500</span> <span class="text-xs font-normal text-slate-500">ลิตร</span></p>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 flex gap-3 items-start">
+          <i class="ph-fill ph-lightbulb text-amber-500 text-xl shrink-0 mt-0.5"></i>
+          <div class="text-xs text-amber-900 leading-relaxed">
+            <strong class="font-semibold block mb-0.5" id="advice-title">คำแนะนำระยะขยายขนาดผล:</strong>
+            <span id="advice-text">ช่วงนี้ทุเรียนต้องการน้ำสูงสุดและสม่ำเสมอ หากขาดน้ำผลจะแกร็นหรือทรงบิดเบี้ยว แต่ระวังอย่าให้น้ำขังโคนต้น</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Weather -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+            <i class="ph-fill ph-sun-horizon text-lg"></i>
+          </div>
+          <h2 class="font-bold text-slate-800 text-base">1. สภาพอากาศหน้าสวน</h2>
+        </div>
+        <button id="gps-btn" type="button" onclick="fetchLocalWeather()" class="flex items-center gap-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 active:scale-95 text-white px-3.5 py-2 rounded-xl shadow-sm transition">
+          <i class="ph-bold ph-navigation-arrow"></i>
+          <span id="gps-btn-text">ดึงค่าอากาศ (GPS)</span>
+        </button>
+      </div>
+
+      <div id="weather-location-info" class="hidden text-xs text-sky-700 bg-sky-50 px-3 py-2 rounded-xl mb-3 flex items-center justify-between">
+        <span id="weather-coords">พิกัด: -</span>
+        <span id="weather-updated">อัปเดตล่าสุด: -</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+          <div class="flex justify-between items-center mb-1">
+            <label for="input-temp" class="text-xs font-medium text-slate-600">อุณหภูมิสูงสุด (°C)</label>
+            <span id="val-temp" class="text-sm font-bold text-orange-600">34 °C</span>
+          </div>
+          <input type="range" id="input-temp" min="20" max="44" step="0.5" value="34" class="w-full my-2" oninput="handleInputChange()" />
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>20°C</span><span>32°C</span><span>44°C</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+          <div class="flex justify-between items-center mb-1">
+            <label for="input-rh" class="text-xs font-medium text-slate-600">ความชื้นสัมพัทธ์ (%)</label>
+            <span id="val-rh" class="text-sm font-bold text-sky-600">65 %</span>
+          </div>
+          <input type="range" id="input-rh" min="25" max="98" step="1" value="65" class="w-full my-2" oninput="handleInputChange()" />
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>25%</span><span>60%</span><span>98%</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+          <div class="flex justify-between items-center mb-1">
+            <label for="input-rain" class="text-xs font-medium text-slate-600">ปริมาณน้ำฝน (มม.)</label>
+            <span id="val-rain" class="text-sm font-bold text-indigo-600">0 มม.</span>
+          </div>
+          <input type="number" id="input-rain" min="0" max="200" step="1" value="0" class="w-full mt-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()" />
+          <p class="text-[10px] text-slate-400 mt-1">หักลบน้ำฝน 24 ชม.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Stage -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <i class="ph-fill ph-plant text-lg"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">2. ระยะการเจริญเติบโตของทุเรียน</h2>
+          <p class="text-xs text-slate-500">เลือกช่วงระยะเพื่อปรับค่าสัมประสิทธิ์การใช้น้ำ (Kc)</p>
+        </div>
+      </div>
+      <div id="stage-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- 3. Canopy & Soil -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+          <i class="ph-fill ph-tree text-lg"></i>
+        </div>
+        <h2 class="font-bold text-slate-800 text-base">3. ขนาดทรงพุ่มและสภาพดิน</h2>
+      </div>
+      <div class="space-y-4">
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
+          <div class="flex justify-between items-center mb-1">
+            <label for="input-canopy" class="text-sm font-medium text-slate-700">เส้นผ่านศูนย์กลางทรงพุ่ม (เมตร)</label>
+            <span id="val-canopy" class="text-base font-bold text-durian-700">6.0 เมตร</span>
+          </div>
+          <input type="range" id="input-canopy" min="1.5" max="14" step="0.5" value="6.0" class="w-full my-2" oninput="handleInputChange()" />
+          <div class="flex justify-between text-[11px] text-slate-500">
+            <span>1.5 ม.</span><span>6.0 ม.</span><span>14.0 ม.</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-2">ชนิดดินในแปลง</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectSoil('sandy')" id="soil-sandy" class="soil-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition flex flex-col items-center gap-1">
+              <span>ดินทราย / ลูกรัง</span>
+              <span class="text-[10px] opacity-80 font-normal">ระบายไว รดทุกวัน</span>
+            </button>
+            <button type="button" onclick="selectSoil('loam')" id="soil-loam" class="soil-btn active py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition flex flex-col items-center gap-1">
+              <span>ดินร่วน</span>
+              <span class="text-[10px] opacity-80 font-normal">ทุก 1-2 วัน</span>
+            </button>
+            <button type="button" onclick="selectSoil('clay')" id="soil-clay" class="soil-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition flex flex-col items-center gap-1">
+              <span>ดินเหนียว</span>
+              <span class="text-[10px] opacity-80 font-normal">อุ้มน้ำ ทุก 2-3 วัน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sprinkler -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+          <i class="ph-fill ph-sprinkler text-lg"></i>
+        </div>
+        <h2 class="font-bold text-slate-800 text-base">4. ระบบสปริงเกลอร์และจำนวนต้น</h2>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label for="input-flow" class="block text-xs font-medium text-slate-600 mb-1">อัตราจ่าย/หัว (ลิตร/ชม.)</label>
+          <input type="number" id="input-flow" min="10" max="1000" step="10" value="60" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()" />
+        </div>
+        <div>
+          <label for="input-heads" class="block text-xs font-medium text-slate-600 mb-1">จำนวนหัว / ต้น</label>
+          <input type="number" id="input-heads" min="1" max="10" step="1" value="2" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()" />
+        </div>
+        <div>
+          <label for="input-trees" class="block text-xs font-medium text-slate-600 mb-1">จำนวนต้นในโซน</label>
+          <input type="number" id="input-trees" min="1" max="5000" step="1" value="50" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-500" oninput="handleInputChange()" />
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-2.5 flex items-center gap-1">
+        <i class="ph ph-info"></i> คำนวณประสิทธิภาพการจ่ายน้ำเข้าทรงพุ่มที่ 85%
+      </p>
+    </section>
+
+    <div class="flex gap-3 pt-1">
+      <button type="button" onclick="saveCurrentZoneState(true)" class="flex-1 bg-durian-700 hover:bg-durian-800 active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+        <i class="ph-bold ph-floppy-disk text-lg"></i>
+        <span>บันทึกค่าลงโซนนี้</span>
+      </button>
+      <button type="button" onclick="copySummaryToClipboard()" class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-300 font-semibold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+        <i class="ph-bold ph-share-network text-lg"></i>
+        <span>คัดลอกสรุป</span>
+      </button>
     </div>
+  </main>
 
-    <script>
-        /**
-         * DURIAN IRRIGATION CALCULATOR - CORE LOGIC & PWA SETUP
-         */
+  <!-- Zone Modal -->
+  <div id="zone-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-800">จัดการโซน / แปลงทุเรียน</h3>
+        <button type="button" onclick="closeZoneModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <input type="text" id="new-zone-name" placeholder="ชื่อโซน เช่น โซน C ทุเรียนเล็ก" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-500" />
+        <button type="button" onclick="addNewZone()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shrink-0">+ เพิ่มโซน</button>
+      </div>
+      <div id="zone-manage-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
 
-        // 1. Growth Stages Configuration (Kc & Agronomic Advice)
-        const GROWTH_STAGES = [
-            {
-                id: 'flush',
-                name: 'แตกใบอ่อน / ฟื้นต้น',
-                kc: 0.65,
-                icon: 'ph-leaf',
-                adviceTitle: 'ระยะแตกใบอ่อน / ฟื้นต้น (Kc 0.65):',
-                adviceText: 'ต้องการน้ำสม่ำเสมอเพื่อให้ใบอ่อนคลี่สมบูรณ์และสะสมอาหาร หากขาดน้ำใบจะเล็กและแคระแกร็น'
-            },
-            {
-                id: 'accum',
-                name: 'สะสมอาหารก่อนออกดอก',
-                kc: 0.55,
-                icon: 'ph-battery-charging',
-                adviceTitle: 'ระยะสะสมอาหาร (Kc 0.55):',
-                adviceText: 'ให้น้ำปานกลางสม่ำเสมอ เพื่อเตรียมความพร้อมของตาดอกและใบชุดสุดท้ายให้สมบูรณ์เต็มที่'
-            },
-            {
-                id: 'stress',
-                name: 'กักน้ำ / กระตุ้นตาดอก',
-                kc: 0.15,
-                icon: 'ph-sun-dim',
-                adviceTitle: 'ระยะกักน้ำทำดอก (Kc 0.15):',
-                adviceText: 'ลดปริมาณน้ำลงอย่างมาก (หรือรดโชยเฉพาะหน้าดินเมื่อใบเริ่มสลด) เพื่อกระตุ้นให้ต้นสร้างตาดอก'
-            },
-            {
-                id: 'bloom',
-                name: 'ดอกบาน - หางแย้ไหม้',
-                kc: 0.45,
-                icon: 'ph-flower-lotus',
-                adviceTitle: 'ระยะดอกบาน - หางแย้ไหม้ (Kc 0.45):',
-                adviceText: 'สำคัญมาก: ต้องให้น้ำน้อยแต่สม่ำเสมอ ห้ามให้น้ำมากเกินไปหรือแฉะเด็ดขาด เพราะจะทำให้ดอกร่วงและติดผลยาก'
-            },
-            {
-                id: 'fruit_grow',
-                name: 'ขยายขนาดผล (ไข่ไก่-โต)',
-                kc: 0.90,
-                icon: 'ph-orange-slice',
-                adviceTitle: 'ระยะขยายขนาดผล (Kc 0.90):',
-                adviceText: 'ช่วงที่ทุเรียนต้องการน้ำมากที่สุด! ควรให้น้ำสม่ำเสมอ ป้องกันผลแกร็น หนามแดง หรือทรงผลบิดเบี้ยว'
-            },
-            {
-                id: 'harvest',
-                name: 'เข้าสี / ก่อนเก็บเกี่ยว',
-                kc: 0.60,
-                icon: 'ph-check-circle',
-                adviceTitle: 'ระยะเข้าสี / ก่อนเก็บเกี่ยว (Kc 0.60):',
-                adviceText: 'ลดปริมาณน้ำลง 20-30% ในช่วง 2-3 สัปดาห์ก่อนตัด เพื่อป้องกันอาการไส้ซึม เนื้อแฉะ และเพิ่มความหวานมัน'
-            }
-        ];
+  <!-- Info Modal -->
+  <div id="info-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-durian-900">คู่มือการใช้งานและติดตั้งแอป</h3>
+        <button type="button" onclick="closeInfoModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100">
+          <h4 class="font-bold text-durian-800 text-sm mb-1">การเพิ่มไปยังหน้าจอโฮม</h4>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>iPhone (Safari):</strong> กดปุ่ม <em>แชร์</em> &rarr; เลือก <em>เพิ่มไปยังหน้าจอโฮม</em></li>
+            <li><strong>Android (Chrome):</strong> กด <em>เมนู</em> &rarr; เลือก <em>ติดตั้งแอป</em> หรือ <em>เพิ่มลงในหน้าจอหลัก</em></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 text-sm mb-1">ไฟล์ในโฟลเดอร์หลัก GitHub</h4>
+          <p>ควรมี <code>index.html</code>, <code>manifest.json</code>, <code>apple-touch-icon.png</code>, <code>icon-192.png</code>, <code>icon-512.png</code> และ <code>icon.svg</code> ครบถ้วน</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeInfoModal()" class="w-full mt-5 bg-durian-800 text-white font-semibold py-3 rounded-xl text-sm">เข้าใจแล้ว</button>
+    </div>
+  </div>
 
-        // Soil Frequency Labels
-        const SOIL_INFO = {
-            sandy: { name: 'ดินทราย', freqText: 'แนะนำ: รดทุกวัน (ดินระบายน้ำเร็ว)', days: 1 },
-            loam:  { name: 'ดินร่วน', freqText: 'แนะนำ: รดทุก 1-2 วัน (ความชื้นสมดุล)', days: 1.5 },
-            clay:  { name: 'ดินเหนียว', freqText: 'แนะนำ: รดทุก 2-3 วัน (ดินอุ้มน้ำนาน)', days: 2.5 }
+  <script>
+    const GROWTH_STAGES = [
+      { id: 'flush', name: 'แตกใบอ่อน / ฟื้นต้น', kc: 0.65, icon: 'ph-leaf', adviceTitle: 'ระยะแตกใบอ่อน / ฟื้นต้น (Kc 0.65):', adviceText: 'ต้องการน้ำสม่ำเสมอเพื่อให้ใบอ่อนคลี่สมบูรณ์และสะสมอาหาร หากขาดน้ำใบจะเล็กและแคระแกร็น' },
+      { id: 'accum', name: 'สะสมอาหารก่อนออกดอก', kc: 0.55, icon: 'ph-battery-charging', adviceTitle: 'ระยะสะสมอาหาร (Kc 0.55):', adviceText: 'ให้น้ำปานกลางสม่ำเสมอ เพื่อเตรียมความพร้อมของตาดอกและใบชุดสุดท้ายให้สมบูรณ์เต็มที่' },
+      { id: 'stress', name: 'กักน้ำ / กระตุ้นตาดอก', kc: 0.15, icon: 'ph-sun-dim', adviceTitle: 'ระยะกักน้ำทำดอก (Kc 0.15):', adviceText: 'ลดปริมาณน้ำลงอย่างมาก เพื่อกระตุ้นให้ต้นสร้างตาดอกอย่างเหมาะสม' },
+      { id: 'bloom', name: 'ดอกบาน - หางแย้ไหม้', kc: 0.45, icon: 'ph-flower-lotus', adviceTitle: 'ระยะดอกบาน - หางแย้ไหม้ (Kc 0.45):', adviceText: 'ให้น้ำน้อยแต่สม่ำเสมอ ห้ามให้น้ำมากเกินไปหรือแฉะเด็ดขาด เพราะอาจทำให้ดอกร่วงได้' },
+      { id: 'fruit_grow', name: 'ขยายขนาดผล (ไข่ไก่-โต)', kc: 0.90, icon: 'ph-orange-slice', adviceTitle: 'ระยะขยายขนาดผล (Kc 0.90):', adviceText: 'ช่วงที่ทุเรียนต้องการน้ำมากที่สุดและสม่ำเสมอ ป้องกันผลแกร็นหรือทรงผลบิดเบี้ยว' },
+      { id: 'harvest', name: 'เข้าสี / ก่อนเก็บเกี่ยว', kc: 0.60, icon: 'ph-check-circle', adviceTitle: 'ระยะเข้าสี / ก่อนเก็บเกี่ยว (Kc 0.60):', adviceText: 'ปรับลดปริมาณน้ำลงเพื่อลดความเสี่ยงไส้ซึมและช่วยรักษาคุณภาพรสชาติ' }
+    ];
+
+    const SOIL_INFO = {
+      sandy: { name: 'ดินทราย', freqText: 'แนะนำ: รดทุกวัน (ดินระบายน้ำเร็ว)' },
+      loam:  { name: 'ดินร่วน', freqText: 'แนะนำ: รดทุก 1-2 วัน (ความชื้นสมดุล)' },
+      clay:  { name: 'ดินเหนียว', freqText: 'แนะนำ: รดทุก 2-3 วัน (ดินอุ้มน้ำนาน)' }
+    };
+
+    const DEFAULT_ZONES = [
+      { id: 'zone_1', name: 'โซน A (ต้นใหญ่ 8 ปี)', temp: 34, rh: 65, rain: 0, stage: 'fruit_grow', canopy: 7.0, soil: 'loam', flow: 60, heads: 2, trees: 45 },
+      { id: 'zone_2', name: 'โซน B (ทุเรียนเล็ก 3 ปี)', temp: 34, rh: 65, rain: 0, stage: 'flush', canopy: 3.5, soil: 'loam', flow: 60, heads: 1, trees: 60 }
+    ];
+
+    let appState = { zones: [], activeZoneId: 'zone_1' };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('durian_water_app_v3');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.zones && parsed.zones.length > 0) {
+            appState = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      appState.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+      appState.activeZoneId = appState.zones[0].id;
+    }
+
+    function saveStateToStorage() {
+      try { localStorage.setItem('durian_water_app_v3', JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function getActiveZone() {
+      return appState.zones.find(z => z.id === appState.activeZoneId) || appState.zones[0];
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      toastMsg.textContent = msg;
+      toastIcon.className = isError
+        ? 'ph-fill ph-warning-circle text-rose-400 text-xl shrink-0'
+        : 'ph-fill ph-check-circle text-emerald-400 text-xl shrink-0';
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function renderZoneTabs() {
+      const container = document.getElementById('zone-tabs');
+      container.innerHTML = '';
+      appState.zones.forEach(zone => {
+        const isActive = zone.id === appState.activeZoneId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+          isActive ? 'bg-white text-durian-900 shadow-sm' : 'bg-durian-800/60 text-emerald-100 hover:bg-durian-800 border border-white/10'
+        }`;
+        btn.innerHTML = `<i class="ph-fill ph-map-pin ${isActive ? 'text-emerald-600' : 'text-emerald-300'}"></i> ${zone.name}`;
+        btn.onclick = () => switchZone(zone.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStageCards(selectedStageId) {
+      const grid = document.getElementById('stage-grid');
+      grid.innerHTML = '';
+      GROWTH_STAGES.forEach(st => {
+        const isSelected = st.id === selectedStageId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `stage-card text-left p-3 rounded-2xl border transition flex flex-col justify-between gap-1.5 ${
+          isSelected ? 'active bg-durian-50 border-durian-600' : 'bg-slate-50 border-slate-200/70 hover:bg-slate-100'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <i class="ph-fill ${st.icon} text-lg ${isSelected ? 'text-durian-700' : 'text-slate-500'}"></i>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-durian-700 text-white' : 'bg-white text-slate-600 border border-slate-200'}">Kc ${st.kc.toFixed(2)}</span>
+          </div>
+          <div class="text-xs font-semibold ${isSelected ? 'text-durian-900' : 'text-slate-700'} leading-snug">${st.name}</div>
+        `;
+        card.onclick = () => {
+          getActiveZone().stage = st.id;
+          renderStageCards(st.id);
+          calculateAndRender();
         };
+        grid.appendChild(card);
+      });
+    }
 
-        // Default Zones Template
-        const DEFAULT_ZONES = [
-            {
-                id: 'zone_1',
-                name: 'โซน A (ต้นใหญ่ 8 ปี)',
-                temp: 34,
-                rh: 65,
-                rain: 0,
-                stage: 'fruit_grow',
-                canopy: 7.0,
-                soil: 'loam',
-                flow: 60,
-                heads: 2,
-                trees: 45
-            },
-            {
-                id: 'zone_2',
-                name: 'โซน B (ทุเรียนเล็ก 3 ปี)',
-                temp: 34,
-                rh: 65,
-                rain: 0,
-                stage: 'flush',
-                canopy: 3.5,
-                soil: 'loam',
-                flow: 60,
-                heads: 1,
-                trees: 60
-            }
-        ];
+    function selectSoil(soilKey) {
+      getActiveZone().soil = soilKey;
+      ['sandy', 'loam', 'clay'].forEach(k => {
+        const el = document.getElementById('soil-' + k);
+        if (el) el.classList.toggle('active', k === soilKey);
+      });
+      calculateAndRender();
+    }
 
-        // Application State
-        let appState = {
-            zones: [],
-            activeZoneId: 'zone_1'
-        };
+    function applyZoneToInputs(z) {
+      document.getElementById('current-zone-label').textContent = z.name;
+      document.getElementById('input-temp').value = z.temp;
+      document.getElementById('input-rh').value = z.rh;
+      document.getElementById('input-rain').value = z.rain;
+      document.getElementById('input-canopy').value = z.canopy;
+      document.getElementById('input-flow').value = z.flow;
+      document.getElementById('input-heads').value = z.heads;
+      document.getElementById('input-trees').value = z.trees;
+      renderStageCards(z.stage);
+      selectSoil(z.soil);
+      calculateAndRender();
+    }
 
-        // 2. Initialize PWA Dynamic Manifest & Icon (Single-File GitHub Pages Ready)
-        function setupDynamicPWA() {
-            try {
-                // Generate crisp SVG icon for Durian Smart Water
-                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <rect width="512" height="512" rx="110" fill="#065f46"/>
-                    <circle cx="256" cy="256" r="190" fill="#047857"/>
-                    <path d="M256 110 C256 110 155 230 155 305 C155 360.8 200.2 406 256 406 C311.8 406 357 360.8 357 305 C357 230 256 110 256 110 Z" fill="#34d399"/>
-                    <path d="M235 335 C210 325 198 298 205 270" stroke="#ecfdf5" stroke-width="18" stroke-linecap="round" fill="none"/>
-                </svg>`;
-                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-                document.getElementById('apple-icon').href = iconUrl;
+    function handleInputChange() {
+      const z = getActiveZone();
+      z.temp = parseFloat(document.getElementById('input-temp').value) || 34;
+      z.rh = parseFloat(document.getElementById('input-rh').value) || 65;
+      z.rain = Math.max(0, parseFloat(document.getElementById('input-rain').value) || 0);
+      z.canopy = parseFloat(document.getElementById('input-canopy').value) || 6.0;
+      z.flow = Math.max(1, parseFloat(document.getElementById('input-flow').value) || 60);
+      z.heads = Math.max(1, parseInt(document.getElementById('input-heads').value, 10) || 1);
+      z.trees = Math.max(1, parseInt(document.getElementById('input-trees').value, 10) || 1);
+      calculateAndRender();
+    }
 
-                // Create Web App Manifest dynamically
-                const manifest = {
-                    name: "ระบบคำนวณการรดน้ำทุเรียน",
-                    short_name: "รดน้ำทุเรียน",
-                    description: "คำนวณปริมาณน้ำและเวลาเปิดสปริงเกลอร์สวนทุเรียน",
-                    start_url: window.location.pathname || "./",
-                    display: "standalone",
-                    background_color: "#f0fdf4",
-                    theme_color: "#065f46",
-                    icons: [
-                        { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
-                        { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
-                    ]
-                };
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-                document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-            } catch (e) {
-                console.warn("PWA manifest setup skipped:", e);
-            }
+    function calculateAndRender() {
+      const z = getActiveZone();
+      const stage = GROWTH_STAGES.find(s => s.id === z.stage) || GROWTH_STAGES[4];
+      const soil = SOIL_INFO[z.soil] || SOIL_INFO.loam;
+
+      document.getElementById('val-temp').textContent = `${z.temp.toFixed(1)} °C`;
+      document.getElementById('val-rh').textContent = `${Math.round(z.rh)} %`;
+      document.getElementById('val-rain').textContent = `${z.rain} มม.`;
+      document.getElementById('val-canopy').textContent = `${z.canopy.toFixed(1)} เมตร`;
+
+      const radius = z.canopy / 2.0;
+      const canopyArea = Math.PI * radius * radius;
+      const tempFactor = Math.max(0.3, (z.temp + 17.8) * 0.085);
+      const rhFactor = Math.max(0.45, 1.35 - (z.rh / 100) * 0.85);
+      const eto = tempFactor * rhFactor * 2.55;
+      const etc = eto * stage.kc;
+
+      const grossLitersPerTree = (canopyArea * etc) / 0.85;
+      const rainLiters = canopyArea * z.rain * 0.70;
+      const netLitersPerTree = Math.max(0, Math.round(grossLitersPerTree - rainLiters));
+      const flowPerTreePerHour = z.flow * z.heads;
+      const minutes = flowPerTreePerHour > 0 ? Math.round((netLitersPerTree / flowPerTreePerHour) * 60) : 0;
+      const totalZoneLiters = netLitersPerTree * z.trees;
+
+      document.getElementById('etc-badge').textContent = `ETc: ${etc.toFixed(1)} มม./วัน`;
+      document.getElementById('res-minutes').textContent = minutes;
+      document.getElementById('res-schedule').textContent = z.rain >= 15
+        ? `ฝนตก ${z.rain} มม. — หักลบน้ำฝนแล้ว ตรวจความชื้นดินก่อนเปิดวาล์ว`
+        : `${soil.freqText} (${soil.name})`;
+      document.getElementById('res-liters').textContent = netLitersPerTree.toLocaleString();
+      document.getElementById('res-area').textContent = canopyArea.toFixed(1);
+      document.getElementById('res-total-zone').textContent = totalZoneLiters.toLocaleString();
+      document.getElementById('advice-title').textContent = stage.adviceTitle;
+      document.getElementById('advice-text').textContent = stage.adviceText;
+    }
+
+    function saveCurrentZoneState(notify = false) {
+      handleInputChange();
+      saveStateToStorage();
+      renderZoneTabs();
+      if (notify) showToast(`บันทึกค่า "${getActiveZone().name}" เรียบร้อยแล้ว`);
+    }
+
+    function switchZone(zoneId) {
+      saveCurrentZoneState(false);
+      appState.activeZoneId = zoneId;
+      saveStateToStorage();
+      renderZoneTabs();
+      applyZoneToInputs(getActiveZone());
+    }
+
+    function openZoneModal() {
+      renderZoneManageList();
+      const m = document.getElementById('zone-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeZoneModal() {
+      const m = document.getElementById('zone-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function addNewZone() {
+      const input = document.getElementById('new-zone-name');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('กรุณาตั้งชื่อโซนก่อนครับ', true);
+        return;
+      }
+      const newZone = { ...JSON.parse(JSON.stringify(getActiveZone())), id: 'zone_' + Date.now(), name };
+      appState.zones.push(newZone);
+      appState.activeZoneId = newZone.id;
+      input.value = '';
+      saveStateToStorage();
+      renderZoneTabs();
+      renderZoneManageList();
+      applyZoneToInputs(newZone);
+      showToast(`เพิ่ม "${name}" แล้ว`);
+    }
+
+    function deleteZone(zoneId) {
+      if (appState.zones.length <= 1) {
+        showToast('ต้องมีอย่างน้อย 1 โซนในระบบ', true);
+        return;
+      }
+      appState.zones = appState.zones.filter(z => z.id !== zoneId);
+      if (appState.activeZoneId === zoneId) appState.activeZoneId = appState.zones[0].id;
+      saveStateToStorage();
+      renderZoneTabs();
+      renderZoneManageList();
+      applyZoneToInputs(getActiveZone());
+      showToast('ลบโซนเรียบร้อยแล้ว');
+    }
+
+    function renderZoneManageList() {
+      const list = document.getElementById('zone-manage-list');
+      list.innerHTML = '';
+      appState.zones.forEach(z => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200';
+        row.innerHTML = `
+          <div>
+            <div class="text-sm font-semibold text-slate-800">${z.name}</div>
+            <div class="text-xs text-slate-500">${z.trees} ต้น • ทรงพุ่ม ${z.canopy} ม.</div>
+          </div>
+          <button type="button" onclick="deleteZone('${z.id}')" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition">
+            <i class="ph-bold ph-trash text-lg"></i>
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function openInfoModal() {
+      const m = document.getElementById('info-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeInfoModal() {
+      const m = document.getElementById('info-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function fetchLocalWeather() {
+      if (!navigator.geolocation) {
+        showToast('อุปกรณ์ไม่รองรับ GPS กรุณากรอกค่าเอง', true);
+        return;
+      }
+      const btnText = document.getElementById('gps-btn-text');
+      btnText.textContent = 'กำลังดึง...';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&current=temperature_2m,relative_humidity_2m,rain&timezone=auto`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Weather API failed');
+            const data = await res.json();
+            const cur = data.current || {};
+            const z = getActiveZone();
+            if (typeof cur.temperature_2m === 'number') z.temp = Math.min(44, Math.max(20, cur.temperature_2m));
+            if (typeof cur.relative_humidity_2m === 'number') z.rh = Math.min(98, Math.max(25, Math.round(cur.relative_humidity_2m)));
+            if (typeof cur.rain === 'number' && cur.rain > 0) z.rain = Math.round(cur.rain);
+
+            applyZoneToInputs(z);
+            const infoBox = document.getElementById('weather-location-info');
+            infoBox.classList.remove('hidden');
+            document.getElementById('weather-coords').textContent = `พิกัด: ${latitude.toFixed(3)}, ${longitude.toFixed(3)}`;
+            document.getElementById('weather-updated').textContent = `อัปเดต: ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+            showToast('ดึงข้อมูลสภาพอากาศสำเร็จ');
+          } catch (e) {
+            showToast('ดึงอากาศไม่สำเร็จ กรุณากรอกค่าเอง', true);
+          } finally {
+            btnText.textContent = 'ดึงค่าอากาศ (GPS)';
+          }
+        },
+        () => {
+          btnText.textContent = 'ดึงค่าอากาศ (GPS)';
+          showToast('ไม่ได้รับอนุญาตเข้าถึงตำแหน่ง GPS', true);
         }
+      );
+    }
 
-        // 3. Storage Management
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('durian_water_app_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (parsed.zones && parsed.zones.length > 0) {
-                        appState = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.error("Failed to load localStorage:", e);
-            }
-            appState.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
-            appState.activeZoneId = appState.zones[0].id;
-        }
+    function copySummaryToClipboard() {
+      const z = getActiveZone();
+      const mins = document.getElementById('res-minutes').textContent;
+      const liters = document.getElementById('res-liters').textContent;
+      const total = document.getElementById('res-total-zone').textContent;
+      const text = `${z.name}\nเปิดสปริงเกลอร์: ${mins} นาที\nน้ำสุทธิ/ต้น: ${liters} ลิตร (${z.trees} ต้น รวม ${total} ลิตร)\nอุณหภูมิ ${z.temp}°C | ความชื้น ${z.rh}% | ทรงพุ่ม ${z.canopy} ม.`;
+      navigator.clipboard?.writeText(text).then(
+        () => showToast('คัดลอกสรุปการให้น้ำแล้ว'),
+        () => showToast('ไม่สามารถคัดลอกอัตโนมัติได้', true)
+      );
+    }
 
-        function saveStateToStorage() {
-            try {
-                localStorage.setItem('durian_water_app_v1', JSON.stringify(appState));
-            } catch (e) {
-                console.error("Failed to save localStorage:", e);
-            }
-        }
-
-        function getActiveZone() {
-            return appState.zones.find(z => z.id === appState.activeZoneId) || appState.zones[0];
-        }
-
-        // 4. Render UI Components
-        function renderZoneTabs() {
-            const container = document.getElementById('zone-tabs');
-            container.innerHTML = '';
-            appState.zones.forEach(zone => {
-                const isActive = zone.id === appState.activeZoneId;
-                const btn = document.createElement('button');
-                btn.className = `px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
-                    isActive 
-                    ? 'bg-white text-durian-900 shadow-sm' 
-                    : 'bg-durian-800/60 text-emerald-100 hover:bg-durian-800 border border-white/10'
-                }`;
-                btn.innerHTML = `<i class="ph-fill ph-map-pin ${isActive ? 'text-emerald-600' : 'text-emerald-300'}"></i> ${zone.name}`;
-                btn.onclick = () => switchZone(zone.id);
-                container.appendChild(btn);
-            });
-        }
-
-        function renderStageCards(selectedStageId) {
-            const grid = document.getElementById('stage-grid');
-            grid.innerHTML = '';
-            GROWTH_STAGES.forEach(st => {
-                const isSelected = st.id === selectedStageId;
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = `stage-card text-left p-3 rounded-2xl border transition flex flex-col justify-between ${
-                    isSelected ? 'active border-emerald-600 bg-emerald-50/80' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'
-                }`;
-                card.onclick = () => selectStage(st.id);
-                card.innerHTML = `
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <i class="ph-fill ${st.icon} text-lg ${isSelected ? 'text-emerald-600' : 'text-slate-400'}"></i>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">Kc ${st.kc.toFixed(2)}</span>
-                    </div>
-                    <span class="text-xs font-semibold ${isSelected ? 'text-durian-900' : 'text-slate-700'} leading-snug">${st.name}</span>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function populateInputsFromZone(zone) {
-            document.getElementById('current-zone-label').textContent = zone.name;
-            document.getElementById('input-temp').value = zone.temp;
-            document.getElementById('input-rh').value = zone.rh;
-            document.getElementById('input-rain').value = zone.rain;
-            document.getElementById('input-canopy').value = zone.canopy;
-            document.getElementById('input-flow').value = zone.flow;
-            document.getElementById('input-heads').value = zone.heads;
-            document.getElementById('input-trees').value = zone.trees;
-
-            renderStageCards(zone.stage);
-            updateSoilButtons(zone.soil);
-            calculateAndRender();
-        }
-
-        function updateSoilButtons(soilType) {
-            ['sandy', 'loam', 'clay'].forEach(type => {
-                const btn = document.getElementById(`soil-${type}`);
-                if (type === soilType) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
-        }
-
-        // 5. User Interaction Handlers
-        function switchZone(zoneId) {
-            appState.activeZoneId = zoneId;
-            saveStateToStorage();
-            renderZoneTabs();
-            populateInputsFromZone(getActiveZone());
-        }
-
-        function selectStage(stageId) {
-            const zone = getActiveZone();
-            zone.stage = stageId;
-            renderStageCards(stageId);
-            calculateAndRender();
-            saveStateToStorage();
-        }
-
-        function selectSoil(soilType) {
-            const zone = getActiveZone();
-            zone.soil = soilType;
-            updateSoilButtons(soilType);
-            calculateAndRender();
-            saveStateToStorage();
-        }
-
-        function handleInputChange() {
-            const zone = getActiveZone();
-            zone.temp = parseFloat(document.getElementById('input-temp').value) || 32;
-            zone.rh = parseFloat(document.getElementById('input-rh').value) || 65;
-            zone.rain = Math.max(0, parseFloat(document.getElementById('input-rain').value) || 0);
-            zone.canopy = parseFloat(document.getElementById('input-canopy').value) || 5.0;
-            zone.flow = Math.max(1, parseFloat(document.getElementById('input-flow').value) || 60);
-            zone.heads = Math.max(1, parseInt(document.getElementById('input-heads').value) || 1);
-            zone.trees = Math.max(1, parseInt(document.getElementById('input-trees').value) || 1);
-
-            calculateAndRender();
-            saveStateToStorage();
-        }
-
-        function saveCurrentZoneState(showNotification = false) {
-            handleInputChange();
-            if (showNotification) {
-                showToast(`บันทึกข้อมูล "${getActiveZone().name}" เรียบร้อยแล้ว`);
-            }
-        }
-
-        // 6. Core Agronomic Calculation Engine
-        function calculateAndRender() {
-            const zone = getActiveZone();
-            
-            // Update slider value labels
-            document.getElementById('val-temp').textContent = `${zone.temp} °C`;
-            document.getElementById('val-rh').textContent = `${zone.rh} %`;
-            document.getElementById('val-rain').textContent = `${zone.rain} มม.`;
-            document.getElementById('val-canopy').textContent = `${zone.canopy.toFixed(1)} เมตร`;
-
-            // Step A: Reference Evapotranspiration (ETo in mm/day)
-            // Empirical tropical orchard model using Temp & Vapor Pressure Deficit (RH)
-            // Base ETo around 4.2 mm at 32C & 65% RH
-            const tempFactor = 0.14 * zone.temp;
-            const drynessFactor = (100 - zone.rh) * 0.045;
-            let eto = Math.max(1.5, tempFactor + drynessFactor - 1.6);
-
-            // Step B: Crop Coefficient (Kc)
-            const stageObj = GROWTH_STAGES.find(s => s.id === zone.stage) || GROWTH_STAGES[4];
-            const kc = stageObj.kc;
-
-            // Step C: Crop Evapotranspiration (ETc in mm/day)
-            const etc = eto * kc;
-
-            // Step D: Effective Rainfall Deduction (75% efficiency for orchard canopy interception)
-            const effectiveRain = zone.rain * 0.75;
-            const netWaterDepthMm = Math.max(0, etc - effectiveRain);
-
-            // Step E: Canopy Area (Square Meters) -> Area = pi * r^2
-            const radius = zone.canopy / 2;
-            const canopyArea = Math.PI * radius * radius;
-
-            // Step F: Net Water Volume per Tree (Liters/day)
-            // 1 mm of water over 1 sq.m = 1 Liter
-            // Apply 85% sprinkler application efficiency (0.85)
-            const irrigationEfficiency = 0.85;
-            const litersPerTree = (netWaterDepthMm * canopyArea) / irrigationEfficiency;
-
-            // Step G: Sprinkler Valve Run Time (Minutes)
-            const totalFlowPerHour = zone.flow * zone.heads; // Liters/hour per tree
-            const minutes = totalFlowPerHour > 0 ? (litersPerTree / totalFlowPerHour) * 60 : 0;
-
-            // Step H: Total Zone Volume
-            const totalZoneLiters = litersPerTree * zone.trees;
-
-            // Update Dashboard UI
-            document.getElementById('etc-badge').textContent = `ETc: ${etc.toFixed(2)} มม./วัน`;
-            document.getElementById('res-minutes').textContent = Math.round(minutes);
-            document.getElementById('res-liters').textContent = Math.round(litersPerTree).toLocaleString();
-            document.getElementById('res-area').textContent = canopyArea.toFixed(1);
-            document.getElementById('res-total-zone').textContent = Math.round(totalZoneLiters).toLocaleString();
-
-            // Schedule & Advice
-            const soilData = SOIL_INFO[zone.soil] || SOIL_INFO.loam;
-            if (Math.round(minutes) === 0 && zone.rain > 0) {
-                document.getElementById('res-schedule').textContent = 'วันนี้ควรงดให้น้ำ (ปริมาณน้ำฝนเพียงพอแล้ว)';
-                document.getElementById('res-schedule').className = 'text-xs font-medium text-sky-800 mt-1.5 bg-sky-100 inline-block px-3 py-1 rounded-full';
-            } else {
-                document.getElementById('res-schedule').textContent = soilData.freqText;
-                document.getElementById('res-schedule').className = 'text-xs font-medium text-emerald-700 mt-1.5 bg-emerald-100/80 inline-block px-3 py-1 rounded-full';
-            }
-
-            document.getElementById('advice-title').textContent = stageObj.adviceTitle;
-            document.getElementById('advice-text').textContent = stageObj.adviceText;
-        }
-
-        // 7. GPS & Open-Meteo Real-Time Weather Fetch (No API Key required)
-        function fetchLocalWeather() {
-            const btnText = document.getElementById('gps-btn-text');
-            const originalText = btnText.textContent;
-
-            if (!navigator.geolocation) {
-                showToast('เบราว์เซอร์ของคุณไม่รองรับการดึงพิกัด GPS', 'error');
-                return;
-            }
-
-            btnText.textContent = 'กำลังหาพิกัด...';
-
-            navigator.geolocation.getCurrentPosition(
-                async (position) => {
-                    const lat = position.coords.latitude.toFixed(4);
-                    const lon = position.coords.longitude.toFixed(4);
-                    btnText.textContent = 'กำลังโหลดอากาศ...';
-
-                    try {
-                        // Fetch current humidity, temperature, and daily max temp & precipitation
-                        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&daily=temperature_2m_max,precipitation_sum&timezone=auto&forecast_days=1`;
-                        const response = await fetch(url);
-                        if (!response.ok) throw new Error('Weather API error');
-                        const data = await response.json();
-
-                        const maxTemp = data.daily?.temperature_2m_max?.[0] || data.current?.temperature_2m || 33;
-                        const currentRh = data.current?.relative_humidity_2m || 65;
-                        const rainSum = data.daily?.precipitation_sum?.[0] || 0;
-
-                        // Apply to current zone
-                        document.getElementById('input-temp').value = Math.min(44, Math.max(20, maxTemp));
-                        document.getElementById('input-rh').value = Math.min(98, Math.max(25, currentRh));
-                        document.getElementById('input-rain').value = Math.round(rainSum);
-
-                        handleInputChange();
-
-                        // Display location banner
-                        const infoBox = document.getElementById('weather-location-info');
-                        infoBox.classList.remove('hidden');
-                        document.getElementById('weather-coords').textContent = `พิกัดสวน: ${lat}, ${lon}`;
-                        const now = new Date();
-                        document.getElementById('weather-updated').textContent = `อัปเดต ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} น.`;
-
-                        showToast(`อัปเดตอากาศสำเร็จ (${maxTemp}°C, ชื้น ${currentRh}%)`);
-                    } catch (err) {
-                        console.error(err);
-                        showToast('ไม่สามารถเชื่อมต่อข้อมูลอากาศได้ กรุณากรอกค่าเอง', 'error');
-                    } finally {
-                        btnText.textContent = originalText;
-                    }
-                },
-                (error) => {
-                    btnText.textContent = originalText;
-                    showToast('กรุณาอนุญาตการเข้าถึงตำแหน่ง (GPS) บนมือถือ', 'error');
-                },
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
-        }
-
-        // 8. Zone Manager Modal Logic
-        function openZoneModal() {
-            renderZoneManageList();
-            const modal = document.getElementById('zone-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeZoneModal() {
-            const modal = document.getElementById('zone-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function renderZoneManageList() {
-            const list = document.getElementById('zone-manage-list');
-            list.innerHTML = '';
-            appState.zones.forEach(z => {
-                const item = document.createElement('div');
-                item.className = 'flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200';
-                item.innerHTML = `
-                    <div>
-                        <p class="text-sm font-semibold text-slate-800">${z.name}</p>
-                        <p class="text-[11px] text-slate-500">พุ่ม ${z.canopy} ม. • ${z.trees} ต้น</p>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="switchZone('${z.id}'); closeZoneModal();" class="px-2.5 py-1.5 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-semibold">เลือก</button>
-                        ${appState.zones.length > 1 ? `
-                        <button onclick="deleteZone('${z.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg" aria-label="ลบโซน">
-                            <i class="ph-bold ph-trash"></i>
-                        </button>` : ''}
-                    </div>
-                `;
-                list.appendChild(item);
-            });
-        }
-
-        function addNewZone() {
-            const input = document.getElementById('new-zone-name');
-            const name = input.value.trim();
-            if (!name) {
-                showToast('กรุณาพิมพ์ชื่อโซนก่อนกดเพิ่ม', 'error');
-                return;
-            }
-            const current = getActiveZone();
-            const newZone = {
-                ...current,
-                id: 'zone_' + Date.now(),
-                name: name
-            };
-            appState.zones.push(newZone);
-            appState.activeZoneId = newZone.id;
-            input.value = '';
-            
-            saveStateToStorage();
-            renderZoneTabs();
-            renderZoneManageList();
-            populateInputsFromZone(newZone);
-            showToast(`เพิ่ม "${name}" เรียบร้อยแล้ว`);
-        }
-
-        function deleteZone(zoneId) {
-            if (appState.zones.length <= 1) return;
-            appState.zones = appState.zones.filter(z => z.id !== zoneId);
-            if (appState.activeZoneId === zoneId) {
-                appState.activeZoneId = appState.zones[0].id;
-            }
-            saveStateToStorage();
-            renderZoneTabs();
-            renderZoneManageList();
-            populateInputsFromZone(getActiveZone());
-            showToast('ลบโซนเรียบร้อยแล้ว');
-        }
-
-        // 9. Info Modal & Clipboard Share
-        function openInfoModal() {
-            const modal = document.getElementById('info-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeInfoModal() {
-            const modal = document.getElementById('info-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function copySummaryToClipboard() {
-            const zone = getActiveZone();
-            const stageObj = GROWTH_STAGES.find(s => s.id === zone.stage);
-            const mins = document.getElementById('res-minutes').textContent;
-            const liters = document.getElementById('res-liters').textContent;
-            const total = document.getElementById('res-total-zone').textContent;
-
-            const summaryText = `🌱 สรุปการให้น้ำทุเรียน - ${zone.name}\n` +
-                `• ระยะ: ${stageObj.name} (Kc ${stageObj.kc})\n` +
-                `• อากาศ: ${zone.temp}°C | ความชื้น ${zone.rh}% | ฝน ${zone.rain} มม.\n` +
-                `• ทรงพุ่ม: ${zone.canopy} ม. (${SOIL_INFO[zone.soil].name})\n` +
-                `⏱️ เปิดสปริงเกลอร์: ${mins} นาที (${liters} ลิตร/ต้น)\n` +
-                `💧 น้ำรวมทั้งโซน (${zone.trees} ต้น): ${total} ลิตร`;
-
-            // Use execCommand fallback for seamless iFrame & mobile browser compatibility
-            const textArea = document.createElement("textarea");
-            textArea.value = summaryText;
-            textArea.style.position = "fixed";
-            textArea.style.left = "-9999px";
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                showToast('คัดลอกสรุปการให้น้ำลงคลิปบอร์ดแล้ว');
-            } catch (err) {
-                showToast('ไม่สามารถคัดลอกได้', 'error');
-            }
-            document.body.removeChild(textArea);
-        }
-
-        // 10. Custom Toast Notification
-        let toastTimeout;
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-msg');
-            const iconEl = document.getElementById('toast-icon');
-
-            msgEl.textContent = message;
-            if (type === 'error') {
-                iconEl.className = 'ph-fill ph-warning-circle text-rose-400 text-xl shrink-0';
-            } else {
-                iconEl.className = 'ph-fill ph-check-circle text-emerald-400 text-xl shrink-0';
-            }
-
-            toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
-            }, 3000);
-        }
-
-        // Initialize App on Load
-        window.addEventListener('DOMContentLoaded', () => {
-            setupDynamicPWA();
-            loadState();
-            renderZoneTabs();
-            populateInputsFromZone(getActiveZone());
-        });
-    </script>
+    loadState();
+    renderZoneTabs();
+    applyZoneToInputs(getActiveZone());
+  </script>
 </body>
 </html>
