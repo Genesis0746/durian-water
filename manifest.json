@@ -1,26 +1,32 @@
 {
-  "name": "Durian Water Pro - คำนวณการให้น้ำทุเรียน",
-  "short_name": "น้ำทุเรียน",
-  "description": "คำนวณปริมาณน้ำและเวลาเปิดวาล์วทุเรียนตามอุณหภูมิ ความชื้น ขนาดทรงพุ่ม ระยะผลผลิต และชนิดดิน",
+  "id": "./",
+  "name": "Smart Water ทุเรียน",
+  "short_name": "Smart Water",
+  "description": "คำนวณปริมาณน้ำและเวลาเปิดสปริงเกลอร์สวนทุเรียน อิงสภาพอากาศ ทรงพุ่ม และระยะผลผลิต",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1f1a",
-  "theme_color": "#0f4c3a",
-  "lang": "th",
+  "background_color": "#f0fdf4",
+  "theme_color": "#065f46",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png?v=7",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png?v=7",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?v=7",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

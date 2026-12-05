@@ -5,27 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Smart Water ทุเรียน</title>
 
-  <!-- PWA & Mobile Home Screen Meta Tags -->
+  <!-- PWA & Mobile Home Screen Icons -->
   <meta name="theme-color" content="#065f46" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Smart Water" />
   <meta name="description" content="คำนวณปริมาณน้ำและเวลาเปิดสปริงเกลอร์สวนทุเรียน อิงสภาพอากาศ ทรงพุ่ม และระยะผลผลิต" />
 
-  <!-- Fonts: Prompt & Inter -->
+  <link rel="manifest" href="./manifest.json?v=7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=7" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=7" />
+
+  <!-- Fonts & Tailwind CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Prompt', 'Inter', 'sans-serif']
-          },
+          fontFamily: { sans: ['Prompt', 'Inter', 'sans-serif'] },
           colors: {
             durian: {
               50: '#ecfdf5',
@@ -42,12 +45,9 @@
       }
     };
   </script>
-
-  <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <style>
-    /* Custom styles tailored for outdoor readability and touch ergonomics */
     body {
       background-color: #f0fdf4;
       -webkit-tap-highlight-color: transparent;
@@ -57,13 +57,8 @@
       height: 8px;
       border-radius: 8px;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .stage-card.active {
       border-color: #059669;
       background-color: #ecfdf5;
@@ -78,7 +73,7 @@
 </head>
 <body class="text-slate-800 antialiased pb-24">
 
-  <!-- Toast Notification Box -->
+  <!-- Toast -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none w-11/12 max-w-md">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
       <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-xl shrink-0"></i>
@@ -86,18 +81,19 @@
     </div>
   </div>
 
-  <!-- Header Section -->
+  <!-- Header -->
   <header class="bg-gradient-to-br from-durian-900 via-durian-800 to-durian-700 text-white pt-6 pb-8 px-4 rounded-b-3xl shadow-lg">
     <div class="max-w-2xl mx-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-3">
-          <!-- Inline SVG App Emblem -->
-          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/25 shadow-sm shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
-              <path d="M32 8 C32 8 15 28 15 40.5 C15 50 22.6 57.5 32 57.5 C41.4 57.5 49 50 49 40.5 C49 28 32 8 32 8 Z" fill="#6ee7b7" />
-              <path d="M37.5 38.5 A7.5 7.5 0 0 1 32 46.5" fill="none" stroke="#064e3b" stroke-width="3" stroke-linecap="round" />
-            </svg>
-          </div>
+          <img
+            id="header-app-icon"
+            src="./apple-touch-icon.png?v=7"
+            data-fallback-step="0"
+            onerror="handleIconError(this)"
+            alt="Smart Water ทุเรียน"
+            class="w-11 h-11 rounded-2xl border border-white/25 shadow-sm shrink-0 object-cover bg-durian-800"
+          />
           <div>
             <h1 class="text-xl font-bold tracking-tight leading-tight">Smart Water ทุเรียน</h1>
             <p class="text-emerald-200 text-xs">ระบบคำนวณน้ำและเวลาเปิดสปริงเกลอร์ (ETc Model)</p>
@@ -108,7 +104,6 @@
         </button>
       </div>
 
-      <!-- Horizontal Zone Switcher -->
       <div class="mt-4">
         <div class="flex items-center justify-between text-xs text-emerald-200 mb-2 px-1">
           <span>เลือกแปลง / โซนสวนของคุณ</span>
@@ -121,10 +116,10 @@
     </div>
   </header>
 
-  <!-- Main Content Container -->
+  <!-- Main -->
   <main class="max-w-2xl mx-auto px-4 -mt-4 space-y-5">
 
-    <!-- Result Dashboard Card -->
+    <!-- Result Card -->
     <section class="bg-white rounded-3xl shadow-md border border-emerald-100 overflow-hidden">
       <div class="bg-emerald-50/70 px-5 py-3 border-b border-emerald-100 flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -169,7 +164,7 @@
       </div>
     </section>
 
-    <!-- Section 1: Weather & Rainfall -->
+    <!-- 1. Weather -->
     <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
@@ -199,7 +194,7 @@
         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
           <div class="flex justify-between items-center mb-1">
             <label for="input-temp" class="text-xs font-medium text-slate-600">อุณหภูมิสูงสุด (°C)</label>
-            <span id="val-temp" class="text-sm font-bold text-orange-600">34.0 °C</span>
+            <span id="val-temp" class="text-sm font-bold text-orange-600">34 °C</span>
           </div>
           <input type="range" id="input-temp" min="20" max="44" step="0.5" value="34" class="w-full my-2" oninput="handleInputChange()" />
           <div class="flex justify-between text-[10px] text-slate-400">
@@ -229,7 +224,7 @@
       </div>
     </section>
 
-    <!-- Section 2: Growth Stage (Kc) -->
+    <!-- 2. Stage -->
     <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
       <div class="flex items-center gap-2 mb-3">
         <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -243,7 +238,7 @@
       <div id="stage-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- Section 3: Canopy Diameter & Soil Type -->
+    <!-- 3. Canopy & Soil -->
     <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
       <div class="flex items-center gap-2 mb-4">
         <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -282,7 +277,7 @@
       </div>
     </section>
 
-    <!-- Section 4: Sprinkler System & Tree Count -->
+    <!-- 4. Sprinkler -->
     <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
       <div class="flex items-center gap-2 mb-4">
         <div class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
@@ -309,7 +304,6 @@
       </p>
     </section>
 
-    <!-- Bottom Action Buttons -->
     <div class="flex gap-3 pt-1">
       <button type="button" onclick="saveCurrentZoneState(true)" class="flex-1 bg-durian-700 hover:bg-durian-800 active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
         <i class="ph-bold ph-floppy-disk text-lg"></i>
@@ -322,12 +316,12 @@
     </div>
   </main>
 
-  <!-- Zone Manager Modal -->
+  <!-- Zone Modal -->
   <div id="zone-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-slate-800">จัดการโซน / แปลงทุเรียน</h3>
-        <button type="button" onclick="closeZoneModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500" aria-label="ปิดหน้าต่างจัดการโซน">
+        <button type="button" onclick="closeZoneModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
@@ -339,26 +333,26 @@
     </div>
   </div>
 
-  <!-- Info & PWA Guide Modal -->
+  <!-- Info Modal -->
   <div id="info-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-lg font-bold text-durian-900">คู่มือการใช้งานและติดตั้งแอป</h3>
-        <button type="button" onclick="closeInfoModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500" aria-label="ปิดคู่มือ">
+        <button type="button" onclick="closeInfoModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
       <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
         <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100">
-          <h4 class="font-bold text-durian-800 text-sm mb-1">การเพิ่มไปยังหน้าจอโฮม (PWA)</h4>
+          <h4 class="font-bold text-durian-800 text-sm mb-1">การเพิ่มไปยังหน้าจอโฮม</h4>
           <ul class="list-disc pl-4 space-y-1">
             <li><strong>iPhone (Safari):</strong> กดปุ่ม <em>แชร์</em> &rarr; เลือก <em>เพิ่มไปยังหน้าจอโฮม</em></li>
             <li><strong>Android (Chrome):</strong> กด <em>เมนู</em> &rarr; เลือก <em>ติดตั้งแอป</em> หรือ <em>เพิ่มลงในหน้าจอหลัก</em></li>
           </ul>
         </div>
         <div>
-          <h4 class="font-bold text-slate-800 text-sm mb-1">หลักการคำนวณ ETc</h4>
-          <p>ประเมินค่าการคายระเหยของพืช <strong>ETc = ETo &times; Kc</strong> จากอุณหภูมิ ความชื้นสัมพัทธ์ ระยะการเจริญเติบโต และพื้นที่ทรงพุ่ม พร้อมหักลบปริมาณน้ำฝนและปรับประสิทธิภาพสปริงเกลอร์ที่ 85%</p>
+          <h4 class="font-bold text-slate-800 text-sm mb-1">ไฟล์ในโฟลเดอร์หลัก GitHub</h4>
+          <p>ควรมี <code>index.html</code>, <code>manifest.json</code>, <code>apple-touch-icon.png</code>, <code>icon-192.png</code>, <code>icon-512.png</code> และ <code>icon.svg</code> ครบถ้วน</p>
         </div>
       </div>
       <button type="button" onclick="closeInfoModal()" class="w-full mt-5 bg-durian-800 text-white font-semibold py-3 rounded-xl text-sm">เข้าใจแล้ว</button>
@@ -366,7 +360,22 @@
   </div>
 
   <script>
-    // Durian growth stages and Kc values
+    const FALLBACK_SVG_DATA_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#047857"/><path d="M256 96 C256 96 146 226 146 312 C146 373 195 422 256 422 C317 422 366 373 366 312 C366 226 256 96 256 96 Z" fill="#a7f3d0" stroke="#ffffff" stroke-width="10"/><circle cx="256" cy="316" r="34" fill="#065f46"/><path d="M242 316 L252 326 L272 304" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+
+    function handleIconError(img) {
+      const step = parseInt(img.getAttribute('data-fallback-step') || '0', 10);
+      if (step === 0) {
+        img.setAttribute('data-fallback-step', '1');
+        img.src = './icon-192.png?v=7';
+      } else if (step === 1) {
+        img.setAttribute('data-fallback-step', '2');
+        img.src = './icon.svg?v=7';
+      } else {
+        img.onerror = null;
+        img.src = FALLBACK_SVG_DATA_URI;
+      }
+    }
+
     const GROWTH_STAGES = [
       { id: 'flush', name: 'แตกใบอ่อน / ฟื้นต้น', kc: 0.65, icon: 'ph-leaf', adviceTitle: 'ระยะแตกใบอ่อน / ฟื้นต้น (Kc 0.65):', adviceText: 'ต้องการน้ำสม่ำเสมอเพื่อให้ใบอ่อนคลี่สมบูรณ์และสะสมอาหาร หากขาดน้ำใบจะเล็กและแคระแกร็น' },
       { id: 'accum', name: 'สะสมอาหารก่อนออกดอก', kc: 0.55, icon: 'ph-battery-charging', adviceTitle: 'ระยะสะสมอาหาร (Kc 0.55):', adviceText: 'ให้น้ำปานกลางสม่ำเสมอ เพื่อเตรียมความพร้อมของตาดอกและใบชุดสุดท้ายให้สมบูรณ์เต็มที่' },
@@ -376,14 +385,12 @@
       { id: 'harvest', name: 'เข้าสี / ก่อนเก็บเกี่ยว', kc: 0.60, icon: 'ph-check-circle', adviceTitle: 'ระยะเข้าสี / ก่อนเก็บเกี่ยว (Kc 0.60):', adviceText: 'ปรับลดปริมาณน้ำลงเพื่อลดความเสี่ยงไส้ซึมและช่วยรักษาคุณภาพรสชาติ' }
     ];
 
-    // Soil watering schedule guidance
     const SOIL_INFO = {
-      sandy: { name: 'ดินทราย / ลูกรัง', freqText: 'แนะนำ: รดทุกวัน (ดินระบายน้ำเร็ว)' },
+      sandy: { name: 'ดินทราย', freqText: 'แนะนำ: รดทุกวัน (ดินระบายน้ำเร็ว)' },
       loam:  { name: 'ดินร่วน', freqText: 'แนะนำ: รดทุก 1-2 วัน (ความชื้นสมดุล)' },
       clay:  { name: 'ดินเหนียว', freqText: 'แนะนำ: รดทุก 2-3 วัน (ดินอุ้มน้ำนาน)' }
     };
 
-    // Initial zones
     const DEFAULT_ZONES = [
       { id: 'zone_1', name: 'โซน A (ต้นใหญ่ 8 ปี)', temp: 34, rh: 65, rain: 0, stage: 'fruit_grow', canopy: 7.0, soil: 'loam', flow: 60, heads: 2, trees: 45 },
       { id: 'zone_2', name: 'โซน B (ทุเรียนเล็ก 3 ปี)', temp: 34, rh: 65, rain: 0, stage: 'flush', canopy: 3.5, soil: 'loam', flow: 60, heads: 1, trees: 60 }
@@ -393,7 +400,7 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('smart_water_durian_preview_v1');
+        const saved = localStorage.getItem('smart_water_durian_v7');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed.zones && parsed.zones.length > 0) {
@@ -401,19 +408,13 @@
             return;
           }
         }
-      } catch (e) {
-        // Ignore storage read errors in restricted frames
-      }
+      } catch (e) {}
       appState.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
       appState.activeZoneId = appState.zones[0].id;
     }
 
     function saveStateToStorage() {
-      try {
-        localStorage.setItem('smart_water_durian_preview_v1', JSON.stringify(appState));
-      } catch (e) {
-        // Ignore storage write errors in restricted frames
-      }
+      try { localStorage.setItem('smart_water_durian_v7', JSON.stringify(appState)); } catch (e) {}
     }
 
     function getActiveZone() {
@@ -621,7 +622,7 @@
             <div class="text-sm font-semibold text-slate-800">${z.name}</div>
             <div class="text-xs text-slate-500">${z.trees} ต้น • ทรงพุ่ม ${z.canopy} ม.</div>
           </div>
-          <button type="button" onclick="deleteZone('${z.id}')" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition" aria-label="ลบโซน">
+          <button type="button" onclick="deleteZone('${z.id}')" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition">
             <i class="ph-bold ph-trash text-lg"></i>
           </button>
         `;
@@ -659,7 +660,7 @@
       const parts = [cleanSub, cleanDist, cleanProv].filter(Boolean);
       if (parts.length > 0) return parts.join(' ');
       if (displayName) return displayName.split(',').slice(0, 2).join(',').trim();
-      return '';
+      return 'ไม่ระบุชื่อสถานที่';
     }
 
     async function fetchPlaceName(lat, lon) {
@@ -670,67 +671,51 @@
         const data = await res.json();
         return formatThaiPlaceName(data.address || {}, data.display_name || '');
       } catch (e) {
-        return '';
+        return null;
       }
-    }
-
-    function updateWeatherBanner(placeText, lat, lon) {
-      const infoBox = document.getElementById('weather-location-info');
-      infoBox.classList.remove('hidden');
-      document.getElementById('weather-place').textContent = `จุดที่อยู่: ${placeText}`;
-      document.getElementById('weather-coords').textContent = `พิกัด: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-      document.getElementById('weather-updated').textContent = `อัปเดต: ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
-    }
-
-    async function applyFallbackOrOpenMeteo(lat, lon, fallbackPlace) {
-      try {
-        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,relative_humidity_2m,rain&timezone=auto`;
-        const res = await fetch(weatherUrl);
-        if (!res.ok) throw new Error('Weather API failed');
-        const data = await res.json();
-        const cur = data.current || {};
-        const z = getActiveZone();
-        if (typeof cur.temperature_2m === 'number') z.temp = Math.min(44, Math.max(20, cur.temperature_2m));
-        if (typeof cur.relative_humidity_2m === 'number') z.rh = Math.min(98, Math.max(25, Math.round(cur.relative_humidity_2m)));
-        if (typeof cur.rain === 'number' && cur.rain > 0) z.rain = Math.round(cur.rain);
-        applyZoneToInputs(z);
-      } catch (e) {
-        // Keep current zone weather inputs if network is blocked in preview
-      }
-      const resolvedPlace = await fetchPlaceName(lat, lon);
-      const finalPlace = resolvedPlace || fallbackPlace;
-      updateWeatherBanner(finalPlace, lat, lon);
-      showToast(`ดึงค่าอากาศจาก ${finalPlace} แล้ว`);
     }
 
     async function fetchLocalWeather() {
-      const btnText = document.getElementById('gps-btn-text');
-      const fallbackLat = 8.6531;
-      const fallbackLon = 99.3894;
-      const fallbackPlace = 'ต.บ้านส้อง อ.เวียงสระ จ.สุราษฎร์ธานี';
-
       if (!navigator.geolocation) {
-        await applyFallbackOrOpenMeteo(fallbackLat, fallbackLon, fallbackPlace);
+        showToast('อุปกรณ์ไม่รองรับ GPS กรุณากรอกค่าเอง', true);
         return;
       }
-
+      const btnText = document.getElementById('gps-btn-text');
       btnText.textContent = 'กำลังดึง...';
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           try {
-            await applyFallbackOrOpenMeteo(pos.coords.latitude, pos.coords.longitude, fallbackPlace);
+            const { latitude, longitude } = pos.coords;
+            const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&current=temperature_2m,relative_humidity_2m,rain&timezone=auto`;
+            const [res, placeName] = await Promise.all([
+              fetch(weatherUrl),
+              fetchPlaceName(latitude, longitude)
+            ]);
+            if (!res.ok) throw new Error('Weather API failed');
+            const data = await res.json();
+            const cur = data.current || {};
+            const z = getActiveZone();
+            if (typeof cur.temperature_2m === 'number') z.temp = Math.min(44, Math.max(20, cur.temperature_2m));
+            if (typeof cur.relative_humidity_2m === 'number') z.rh = Math.min(98, Math.max(25, Math.round(cur.relative_humidity_2m)));
+            if (typeof cur.rain === 'number' && cur.rain > 0) z.rain = Math.round(cur.rain);
+
+            applyZoneToInputs(z);
+            const infoBox = document.getElementById('weather-location-info');
+            infoBox.classList.remove('hidden');
+            document.getElementById('weather-place').textContent = placeName ? `จุดที่อยู่: ${placeName}` : 'จุดที่อยู่: ดึงชื่อสถานที่ไม่ได้ (ดูพิกัดด้านล่าง)';
+            document.getElementById('weather-coords').textContent = `พิกัด: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+            document.getElementById('weather-updated').textContent = `อัปเดต: ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+            showToast(placeName ? `ดึงอากาศจาก ${placeName} แล้ว` : 'ดึงข้อมูลสภาพอากาศสำเร็จ');
+          } catch (e) {
+            showToast('ดึงอากาศไม่สำเร็จ กรุณากรอกค่าเอง', true);
           } finally {
             btnText.textContent = 'ดึงค่าอากาศ (GPS)';
           }
         },
-        async () => {
-          try {
-            await applyFallbackOrOpenMeteo(fallbackLat, fallbackLon, fallbackPlace);
-          } finally {
-            btnText.textContent = 'ดึงค่าอากาศ (GPS)';
-          }
-        },
-        { timeout: 6000 }
+        () => {
+          btnText.textContent = 'ดึงค่าอากาศ (GPS)';
+          showToast('ไม่ได้รับอนุญาตเข้าถึงตำแหน่ง GPS', true);
+        }
       );
     }
 
@@ -741,41 +726,19 @@
       const total = document.getElementById('res-total-zone').textContent;
       const placeEl = document.getElementById('weather-place');
       const placeLine = placeEl && !document.getElementById('weather-location-info').classList.contains('hidden')
-        ? `\n${placeEl.textContent}`
+        ? `
+${placeEl.textContent}`
         : '';
-      const text = `${z.name}${placeLine}\nเปิดสปริงเกลอร์: ${mins} นาที\nน้ำสุทธิ/ต้น: ${liters} ลิตร (${z.trees} ต้น รวม ${total} ลิตร)\nอุณหภูมิ ${z.temp}°C | ความชื้น ${z.rh}% | ทรงพุ่ม ${z.canopy} ม.`;
-
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            () => showToast('คัดลอกสรุปการให้น้ำแล้ว'),
-            () => fallbackCopy(text)
-          );
-        } else {
-          fallbackCopy(text);
-        }
-      } catch (e) {
-        fallbackCopy(text);
-      }
+      const text = `${z.name}${placeLine}
+เปิดสปริงเกลอร์: ${mins} นาที
+น้ำสุทธิ/ต้น: ${liters} ลิตร (${z.trees} ต้น รวม ${total} ลิตร)
+อุณหภูมิ ${z.temp}°C | ความชื้น ${z.rh}% | ทรงพุ่ม ${z.canopy} ม.`;
+      navigator.clipboard?.writeText(text).then(
+        () => showToast('คัดลอกสรุปการให้น้ำแล้ว'),
+        () => showToast('ไม่สามารถคัดลอกอัตโนมัติได้', true)
+      );
     }
 
-    function fallbackCopy(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('คัดลอกสรุปการให้น้ำแล้ว');
-      } catch (e) {
-        showToast('ไม่สามารถคัดลอกอัตโนมัติได้', true);
-      }
-    }
-
-    // Initialize application
     loadState();
     renderZoneTabs();
     applyZoneToInputs(getActiveZone());
