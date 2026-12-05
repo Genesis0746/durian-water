@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Durian Water Pro — คำนวณการให้น้ำทุเรียน</title>
+  <meta name="theme-color" content="#0f4c3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="น้ำทุเรียน" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #081511;
+      --surface: #10241e;
+      --surface-2: #163128;
+      --border: #254d40;
+      --text: #eef7f3;
+      --muted: #98b8ac;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --water: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: linear-gradient(180deg, #081511 0%, #0c1f19 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f4c3a 0%, #0a2e24 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: #c7e7dc;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .zone-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .zone-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zone-chip.active {
+      background: var(--accent);
+      color: #042016;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #032217;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-water {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .result-hero {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: rgba(8, 21, 17, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #ffffff;
+    }
+
+    .metric-val.water {
+      color: var(--water);
+    }
+
+    .metric-val.green {
+      color: #34d399;
+    }
+
+    .advice-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .inline-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="icon-192.png" alt="Durian Water Pro Icon" />
+        <div>
+          <h1>Durian Water Pro</h1>
+          <p class="subtitle">คำนวณปริมาณน้ำและเวลาเปิดวาล์วทุเรียนรายแปลง</p>
+        </div>
+      </div>
+      <button class="btn btn-water" id="btnWeather" type="button">📍 ดึงอากาศจุดนี้</button>
+    </header>
+
+    <div class="card">
+      <div class="card-title">
+        <span>โซน / แปลงทุเรียน</span>
+        <button class="btn btn-secondary" id="btnAddZone" type="button">+ เพิ่มแปลง</button>
+      </div>
+      <div class="zone-bar" id="zoneList"></div>
+      <div class="grid-2">
+        <div>
+          <label for="zoneName">ชื่อแปลง / โซน</label>
+          <input type="text" id="zoneName" placeholder="เช่น แปลงเนินล่าง หมอนทอง" />
+        </div>
+        <div>
+          <label for="treeCount">จำนวนต้นในแปลง (ต้น)</label>
+          <input type="number" id="treeCount" min="1" step="1" value="25" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnSaveZone" type="button">💾 บันทึกแปลงนี้</button>
+        <button class="btn btn-danger" id="btnDeleteZone" type="button">🗑️ ลบแปลง</button>
+      </div>
+      <div class="status-note" id="weatherStatus">พร้อมใช้งาน — กรอกค่าหรือกด "ดึงอากาศจุดนี้" เพื่อดึงอุณหภูมิและความชื้นสัมพัทธ์</div>
+    </div>
+
+    <div class="result-hero">
+      <div class="card-title" style="margin-bottom: 4px;">
+        <span>สรุปการให้น้ำต่อรอบ</span>
+        <span id="cycleBadge" style="font-size:0.85rem; color:#6ee7b7;">รอบการให้น้ำ</span>
+      </div>
+      <div class="result-grid">
+        <div class="metric-box">
+          <div class="metric-label">ปริมาณน้ำ / ต้น (ต่อรอบ)</div>
+          <div class="metric-val water" id="resPerTree">0 ลิตร</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">เวลาเปิดวาล์ว / หัว</div>
+          <div class="metric-val green" id="resMinutes">0 นาที</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">รวมทั้งแปลง (<span id="resTreeCount">25</span> ต้น)</div>
+          <div class="metric-val" id="resTotalLiters">0 ลิตร</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">ความถี่ที่แนะนำ</div>
+          <div class="metric-val" id="resFreq" style="font-size:1.15rem;">ทุกวัน</div>
+        </div>
+      </div>
+      <div class="advice-box" id="resAdvice">กำลังคำนวณ...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. สภาพอากาศและน้ำฝน</div>
+      <div class="grid-3">
+        <div>
+          <label for="tempC">อุณหภูมิ (°C)</label>
+          <input type="number" id="tempC" step="0.1" value="33" />
+        </div>
+        <div>
+          <label for="humidity">ความชื้นสัมพัทธ์ (%RH)</label>
+          <input type="number" id="humidity" min="10" max="100" step="1" value="65" />
+        </div>
+        <div>
+          <label for="rainMm">น้ำฝนล่าสุด 24 ชม. (มม.)</label>
+          <input type="number" id="rainMm" min="0" step="0.5" value="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. ขนาดทรงพุ่มและระยะผลผลิต</div>
+      <div class="grid-2">
+        <div>
+          <label for="canopyDia">เส้นผ่านศูนย์กลางทรงพุ่ม (เมตร)</label>
+          <input type="number" id="canopyDia" min="0.5" max="20" step="0.2" value="6" />
+        </div>
+        <div>
+          <label for="growthStage">ระยะการเจริญเติบโต / ผลผลิต</label>
+          <select id="growthStage">
+            <option value="leaf">แตกใบอ่อน / ฟื้นต้น (Kc 0.65)</option>
+            <option value="induce">สะสมอาหาร / กักน้ำทำดอก (Kc 0.20)</option>
+            <option value="flower">ดอกบาน - หางแย้ไหม้ (Kc 0.45)</option>
+            <option value="fruit_big" selected>ขยายขนาดผล / ผลอ่อน-กลาง (Kc 0.95)</option>
+            <option value="ripen">ก่อนเก็บเกี่ยว / เข้าสี (Kc 0.60)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. สภาพดินและระบบให้น้ำ</div>
+      <div class="grid-3">
+        <div>
+          <label for="soilType">ชนิดดินในแปลง</label>
+          <select id="soilType">
+            <option value="sand">ดินทราย (ระบายน้ำเร็ว)</option>
+            <option value="loam" selected>ดินร่วน (สมดุล)</option>
+            <option value="clay">ดินเหนียว (อุ้มน้ำดี)</option>
+          </select>
+        </div>
+        <div>
+          <label for="flowRate">อัตราจ่ายน้ำหัวสปริงเกลอร์ (ลิตร/ชม.)</label>
+          <input type="number" id="flowRate" min="10" max="2000" step="5" value="120" />
+        </div>
+        <div>
+          <label for="headsPerTree">จำนวนหัวต่อต้น (หัว)</label>
+          <input type="number" id="headsPerTree" min="1" max="10" step="1" value="1" />
+        </div>
+      </div>
+      <label class="inline-check">
+        <input type="checkbox" id="mulchCheck" checked />
+        มีวัสดุคลุมโคน / ใบไม้คลุมทรงพุ่ม (ช่วยลดการระเหยหน้าดิน ~10%)
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "durian_water_pro_zones_v1";
+
+    const defaultZones = [
+      {
+        id: "zone-1",
+        name: "แปลงหลัก ผลขยายขนาด",
+        treeCount: 30,
+        tempC: 33,
+        humidity: 65,
+        rainMm: 0,
+        canopyDia: 6.5,
+        growthStage: "fruit_big",
+        soilType: "loam",
+        flowRate: 120,
+        headsPerTree: 1,
+        mulch: true
+      },
+      {
+        id: "zone-2",
+        name: "แปลงโซนบน แตกใบอ่อน",
+        treeCount: 20,
+        tempC: 32,
+        humidity: 70,
+        rainMm: 0,
+        canopyDia: 4.5,
+        growthStage: "leaf",
+        soilType: "sand",
+        flowRate: 90,
+        headsPerTree: 1,
+        mulch: true
+      }
+    ];
+
+    const stageConfig = {
+      leaf: { kc: 0.65, label: "แตกใบอ่อน / ฟื้นต้น", tip: "รักษาความชื้นให้สม่ำเสมอ หลีกเลี่ยงการปล่อยให้ดินแห้งจัดแล้วอัดน้ำหนักทีเดียว" },
+      induce: { kc: 0.20, label: "สะสมอาหาร / กักน้ำทำดอก", tip: "อยู่ช่วงลด/งดน้ำกระตุ้นตาดอก ควรสังเกตอาการใบและสภาพอากาศอย่างใกล้ชิด" },
+      flower: { kc: 0.45, label: "ดอกบาน - หางแย้ไหม้", tip: "ให้น้ำน้อยแต่สม่ำเสมอ ห้ามให้น้ำมากเกินไปเพราะอาจทำให้ดอกหรือผลอ่อนร่วงได้" },
+      fruit_big: { kc: 0.95, label: "ขยายขนาดผล", tip: "เป็นช่วงใช้น้ำสูง ให้น้ำอย่างเพียงพอและสม่ำเสมอเพื่อลดการแตกของผลและช่วยให้เนื้อขยายเต็ม" },
+      ripen: { kc: 0.60, label: "ก่อนเก็บเกี่ยว / เข้าสี", tip: "ปรับลดปริมาณน้ำลงเพื่อลดความเสี่ยงไส้ซึมและช่วยรักษาคุณภาพรสชาติของผล" }
+    };
+
+    const soilConfig = {
+      sand: { freqText: "ทุกวัน (หรือวันละ 2 รอบช่วงแดดจัด)", intervalDays: 1, factor: 1.08 },
+      loam: { freqText: "ทุกวัน หรือเว้น 1 วันตามสภาพอากาศ", intervalDays: 1, factor: 1.00 },
+      clay: { freqText: "เว้น 1-2 วัน (ระวังน้ำขังแฉะ)", intervalDays: 2, factor: 0.92 }
+    };
+
+    let zones = loadZones();
+    let activeZoneId = zones[0]?.id || null;
+
+    const els = {
+      zoneList: document.getElementById("zoneList"),
+      zoneName: document.getElementById("zoneName"),
+      treeCount: document.getElementById("treeCount"),
+      tempC: document.getElementById("tempC"),
+      humidity: document.getElementById("humidity"),
+      rainMm: document.getElementById("rainMm"),
+      canopyDia: document.getElementById("canopyDia"),
+      growthStage: document.getElementById("growthStage"),
+      soilType: document.getElementById("soilType"),
+      flowRate: document.getElementById("flowRate"),
+      headsPerTree: document.getElementById("headsPerTree"),
+      mulchCheck: document.getElementById("mulchCheck"),
+      resPerTree: document.getElementById("resPerTree"),
+      resMinutes: document.getElementById("resMinutes"),
+      resTotalLiters: document.getElementById("resTotalLiters"),
+      resTreeCount: document.getElementById("resTreeCount"),
+      resFreq: document.getElementById("resFreq"),
+      resAdvice: document.getElementById("resAdvice"),
+      cycleBadge: document.getElementById("cycleBadge"),
+      weatherStatus: document.getElementById("weatherStatus"),
+      btnWeather: document.getElementById("btnWeather"),
+      btnAddZone: document.getElementById("btnAddZone"),
+      btnSaveZone: document.getElementById("btnSaveZone"),
+      btnDeleteZone: document.getElementById("btnDeleteZone")
+    };
+
+    function loadZones() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultZones));
+    }
+
+    function persistZones() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(zones));
+      } catch (e) {}
+    }
+
+    function getFormState() {
+      return {
+        id: activeZoneId || ("zone-" + Date.now()),
+        name: els.zoneName.value.trim() || "แปลงทุเรียน",
+        treeCount: Math.max(1, Number(els.treeCount.value) || 1),
+        tempC: Number(els.tempC.value) || 30,
+        humidity: Math.min(100, Math.max(10, Number(els.humidity.value) || 65)),
+        rainMm: Math.max(0, Number(els.rainMm.value) || 0),
+        canopyDia: Math.max(0.5, Number(els.canopyDia.value) || 5),
+        growthStage: els.growthStage.value,
+        soilType: els.soilType.value,
+        flowRate: Math.max(1, Number(els.flowRate.value) || 100),
+        headsPerTree: Math.max(1, Number(els.headsPerTree.value) || 1),
+        mulch: els.mulchCheck.checked
+      };
+    }
+
+    function applyZoneToForm(z) {
+      activeZoneId = z.id;
+      els.zoneName.value = z.name;
+      els.treeCount.value = z.treeCount;
+      els.tempC.value = z.tempC;
+      els.humidity.value = z.humidity;
+      els.rainMm.value = z.rainMm ?? 0;
+      els.canopyDia.value = z.canopyDia;
+      els.growthStage.value = z.growthStage;
+      els.soilType.value = z.soilType;
+      els.flowRate.value = z.flowRate;
+      els.headsPerTree.value = z.headsPerTree;
+      els.mulchCheck.checked = Boolean(z.mulch);
+      renderZoneChips();
+      calculate();
+    }
+
+    function renderZoneChips() {
+      els.zoneList.innerHTML = "";
+      zones.forEach((z) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "zone-chip" + (z.id === activeZoneId ? " active" : "");
+        btn.textContent = `${z.name} (${z.treeCount} ต้น)`;
+        btn.addEventListener("click", () => applyZoneToForm(z));
+        els.zoneList.appendChild(btn);
+      });
+    }
+
+    function calculate() {
+      const s = getFormState();
+      const stage = stageConfig[s.growthStage] || stageConfig.fruit_big;
+      const soil = soilConfig[s.soilType] || soilConfig.loam;
+
+      // พื้นที่ทรงพุ่ม (ตร.ม.)
+      const radius = s.canopyDia / 2;
+      const canopyArea = Math.PI * radius * radius;
+
+      // ประมาณการอัตราการคายระเหยอ้างอิงรายวัน (mm/day) จากอุณหภูมิและความชื้นสัมพัทธ์
+      const tempFactor = Math.max(0.2, (s.tempC + 17.8) * 0.085);
+      const dryFactor = Math.max(0.45, 1.35 - (s.humidity / 100) * 0.85);
+      const baseEtMmPerDay = tempFactor * dryFactor * 2.4;
+
+      // ปริมาณน้ำรายวัน (ลิตร/ต้น/วัน) โดย 1 mm บนพื้นที่ 1 ตร.ม. = 1 ลิตร
+      let dailyLitersPerTree = canopyArea * baseEtMmPerDay * stage.kc * soil.factor;
+      if (s.mulch) {
+        dailyLitersPerTree *= 0.90;
+      }
+
+      // ปรับตามรอบการให้น้ำของดิน
+      let litersPerCycle = dailyLitersPerTree * soil.intervalDays;
+
+      // หักลบน้ำฝนบางส่วน (ประมาณ 70% ที่เข้าสู่เขตรากภายใต้ทรงพุ่ม)
+      const effectiveRainLiters = canopyArea * s.rainMm * 0.70;
+      litersPerCycle = Math.max(0, litersPerCycle - effectiveRainLiters);
+
+      const totalTreeFlowPerHour = s.flowRate * s.headsPerTree;
+      const minutes = totalTreeFlowPerHour > 0 ? Math.round((litersPerCycle / totalTreeFlowPerHour) * 60) : 0;
+      const totalZoneLiters = Math.round(litersPerCycle * s.treeCount);
+
+      els.resPerTree.textContent = `${Math.round(litersPerCycle)} ลิตร`;
+      els.resMinutes.textContent = `${minutes} นาที`;
+      els.resTotalLiters.textContent = `${totalZoneLiters.toLocaleString()} ลิตร`;
+      els.resTreeCount.textContent = s.treeCount;
+      els.resFreq.textContent = soil.freqText;
+      els.cycleBadge.textContent = `${stage.label} • ทรงพุ่ม ${canopyArea.toFixed(1)} ตร.ม.`;
+
+      let advice = stage.tip;
+      if (s.rainMm >= 15 && s.growthStage !== "induce") {
+        advice = `มีฝนตก ${s.rainMm} มม. ระบบหักลบน้ำฝนแล้ว ควรตรวจความชื้นหน้าดินจริงก่อนเปิดวาล์วซ้ำเพื่อป้องกันรากแฉะ`;
+      } else if (s.growthStage === "induce" && litersPerCycle <= 5) {
+        advice = `อยู่ในระยะกักน้ำทำดอก ปริมาณน้ำคำนวณไว้ต่ำมาก (${Math.round(litersPerCycle)} ลิตร/ต้น) ควรดูใบและสภาพอากาศประกอบก่อนให้น้ำ`;
+      }
+      els.resAdvice.textContent = advice;
+    }
+
+    async function fetchWeather() {
+      if (!navigator.geolocation) {
+        els.weatherStatus.textContent = "อุปกรณ์นี้ไม่รองรับ GPS กรุณากรอกอุณหภูมิและความชื้นด้วยตนเอง";
+        return;
+      }
+      els.weatherStatus.textContent = "กำลังระบุตำแหน่ง GPS และดึงข้อมูลสภาพอากาศ...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}&current=temperature_2m,relative_humidity_2m,rain&timezone=auto`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("Network error");
+            const data = await res.json();
+            const cur = data.current || {};
+            if (typeof cur.temperature_2m === "number") els.tempC.value = cur.temperature_2m;
+            if (typeof cur.relative_humidity_2m === "number") els.humidity.value = Math.round(cur.relative_humidity_2m);
+            if (typeof cur.rain === "number" && cur.rain > 0) els.rainMm.value = cur.rain;
+            els.weatherStatus.textContent = `อัปเดตอากาศแล้ว (${latitude.toFixed(2)}, ${longitude.toFixed(2)}) — ${cur.temperature_2m ?? "-"}°C, ความชื้น ${cur.relative_humidity_2m ?? "-"}%`;
+            calculate();
+          } catch (err) {
+            els.weatherStatus.textContent = "ดึงข้อมูลสภาพอากาศไม่สำเร็จ กรุณากรอกค่าด้วยตนเอง";
+          }
+        },
+        () => {
+          els.weatherStatus.textContent = "ไม่ได้รับอนุญาตเข้าถึงตำแหน่ง GPS กรุณากรอกค่าอุณหภูมิและความชื้นด้วยตนเอง";
+        }
+      );
+    }
+
+    // Event bindings
+    [
+      els.treeCount, els.tempC, els.humidity, els.rainMm,
+      els.canopyDia, els.growthStage, els.soilType,
+      els.flowRate, els.headsPerTree, els.mulchCheck
+    ].forEach((el) => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+
+    els.btnSaveZone.addEventListener("click", () => {
+      const current = getFormState();
+      const idx = zones.findIndex((z) => z.id === current.id);
+      if (idx >= 0) {
+        zones[idx] = current;
+      } else {
+        zones.push(current);
+      }
+      activeZoneId = current.id;
+      persistZones();
+      renderZoneChips();
+      els.weatherStatus.textContent = `บันทึกแปลง "${current.name}" เรียบร้อยแล้ว`;
+    });
+
+    els.btnAddZone.addEventListener("click", () => {
+      const newId = "zone-" + Date.now();
+      const base = getFormState();
+      const newZone = {
+        ...base,
+        id: newId,
+        name: `แปลงใหม่ ${zones.length + 1}`
+      };
+      zones.push(newZone);
+      persistZones();
+      applyZoneToForm(newZone);
+      els.weatherStatus.textContent = `สร้าง "${newZone.name}" แล้ว ปรับค่าและกดบันทึกแปลงนี้ได้เลย`;
+    });
+
+    els.btnDeleteZone.addEventListener("click", () => {
+      if (zones.length <= 1) {
+        els.weatherStatus.textContent = "ต้องมีแปลงอย่างน้อย 1 แปลงในระบบ";
+        return;
+      }
+      zones = zones.filter((z) => z.id !== activeZoneId);
+      persistZones();
+      applyZoneToForm(zones[0]);
+      els.weatherStatus.textContent = "ลบแปลงเรียบร้อยแล้ว";
+    });
+
+    els.btnWeather.addEventListener("click", fetchWeather);
+
+    // Initialize
+    if (zones.length > 0) {
+      applyZoneToForm(zones[0]);
+    } else {
+      calculate();
+    }
+  </script>
+</body>
+</html>
